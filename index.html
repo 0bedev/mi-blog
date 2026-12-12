@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+
+
+<head>
+
+	<link rel="stylesheet" href="assets/css/base.css">
+	<link rel="stylesheet" href="assets/css/layout.css">
+	<link rel="stylesheet" href="assets/css/components.css">
+
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>0bedev</title>
+	<meta name="description" content="Documentación, tutoriales, guías y proyectos.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+</head>
+
+
+
+<body>
+
+	<div id="site-header"></div>
+
+	<main>
+
+		<section class="hero container">
+			<p class="eyebrow">MI BLOG</p>
+
+			<h1>El blog de 0bedev (No se me ocurre un mejor titulo)</h1>
+
+			<p class="hero-text">
+				Mi lugar para compartir documentación, tutoriales, guías y proyectos sobre lo que voy aprendiendo,
+				construyendo y experimentando.
+			</p>
+
+			<p class="hero-text">
+				El cotenido esta dividido por el momento en 4 secciones que son:
+				<a href="/pages/proyectos/index.html"><b>Mis proyectos</b></a>,
+				<a href="/pages/documentacion/index.html"><b>Documentacion</b></a>,
+				<a href="/pages/tutos/index.html"><b>Tutoriales</b></a> y
+				<a href="/pages/guias/index.html"><b>Guias</b></a>.
+
+			</p>
+
+		</section>
+
+
+		<section class="content-section container">
+
+			<div class="section-heading">
+				<p class="eyebrow">EXPLORAR</p>
+				<h2>Secciones</h2>
+			</div>
+
+			<div class="cards-grid" id="section-cards"></div>
+
+
+		</section>
+
+
+		<section class="content-section container">
+
+			<div class="section-heading">
+				<p class="eyebrow">RECIENTE</p>
+				<h2>Mis ultimas publicaciones</h2>
+			</div>
+
+			<div class="cards-grid" id="latest-posts"></div>
+		</section>
+
+
+	</main>
+
+	<div id="site-footer"></div>
+
+	<script type="module" src="assets/js/main.js"></script>
+
+</body>
+
+</html>

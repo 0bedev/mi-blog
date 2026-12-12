@@ -1,0 +1,407 @@
+.article {
+
+    /*max-width: var(--read-width);*/
+    padding: 2rem 0.5rem
+}
+
+.article h1 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    line-height: 1.15;
+    margin: .75rem 0.5rem
+}
+
+.article .meta {
+    color: var(--muted);
+    margin-bottom: 2rem
+}
+
+.article h2 {
+    margin: 2.2rem 0 .6rem;
+    font-size: 1.6rem
+}
+
+.article h3 {
+    margin: 1.6rem 0 .5rem;
+    font-size: 1.25rem
+}
+
+.article p,
+.article ul,
+.article ol {
+    margin-bottom: 1rem
+}
+
+.article ul,
+.article ol {
+    padding-left: 1.4rem
+}
+
+.article a {
+    color: var(--accent);
+    text-decoration: underline
+}
+
+.article code {
+    font-family: var(--font-mono);
+    font-size: .9em;
+    padding: .1rem .35rem;
+    background: var(--surface-hover);
+    border-radius: 6px
+}
+
+.article pre {
+    margin-bottom: 1.2rem;
+    padding: 1rem;
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px
+}
+
+.article pre code {
+    padding: 0;
+    background: none
+}
+
+.article blockquote {
+    margin-bottom: 1rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--accent);
+    color: var(--muted)
+}
+
+.article table {
+    width: 100%;
+    margin-bottom: 1.2rem;
+    border-collapse: collapse
+}
+
+.article th,
+.article td {
+    padding: .5rem .7rem;
+    border: 1px solid var(--border);
+    text-align: left
+}
+
+.article img {
+    max-width: 100%;
+    border-radius: 10px
+}
+
+.article .meta a.tag {
+    text-decoration: none;
+    color: var(--muted)
+}
+
+.article .meta a.tag:hover {
+    color: var(--accent)
+}
+
+.toc {
+    margin-bottom: 2rem;
+    padding: .9rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px
+}
+
+.toc:empty {
+    display: none
+}
+
+.toc summary {
+    cursor: pointer;
+    font-weight: 600
+}
+
+.toc ul {
+    list-style: none;
+    padding: 0;
+    margin: .6rem 0 0
+}
+
+.toc li {
+    margin: .25rem 0
+}
+
+.toc .toc-sub {
+    padding-left: 1.1rem
+}
+
+.article .toc a {
+    color: var(--muted);
+    text-decoration: none
+}
+
+.article .toc a:hover {
+    color: var(--accent)
+}
+
+.article h2,
+.article h3 {
+    scroll-margin-top: 84px
+}
+
+.article .code-block {
+    position: relative;
+    margin-bottom: 1.2rem
+}
+
+.article .code-block pre {
+    margin-bottom: 0;
+    overflow-x: auto
+}
+
+.copy-btn {
+    position: absolute;
+    top: .4rem;
+    right: .4rem;
+    padding: .15rem .55rem;
+    font-size: .75rem;
+    background: var(--surface-hover);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer
+}
+
+.copy-btn:hover {
+    color: var(--text)
+}
+
+.post-nav {
+    display: flex;
+    gap: 1rem;
+    margin-top: 3rem
+}
+
+.article .post-nav a {
+    flex: 1;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none
+}
+
+.article .post-nav a:hover {
+    border-color: var(--accent)
+}
+
+.post-nav small {
+    display: block;
+    color: var(--muted)
+}
+
+.post-nav .next {
+    text-align: right
+}
+
+.post-nav span {
+    flex: 1
+}
+
+/* Colores de código (Prism) que siguen el tema claro/oscuro */
+:root {
+    --tok-comment: #6b7280;
+    --tok-keyword: #7c3aed;
+    --tok-string: #047857;
+    --tok-number: #b45309;
+    --tok-func: #2563eb
+}
+
+[data-theme=dark] {
+    --tok-comment: #8b95a3;
+    --tok-keyword: #c4a7ff;
+    --tok-string: #6ee7b7;
+    --tok-number: #fbbf24;
+    --tok-func: #7cb3ff
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype {
+    color: var(--tok-comment);
+    font-style: italic
+}
+
+.token.keyword,
+.token.atrule,
+.token.boolean,
+.token.important {
+    color: var(--tok-keyword)
+}
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.template-string {
+    color: var(--tok-string)
+}
+
+.token.number,
+.token.constant,
+.token.symbol {
+    color: var(--tok-number)
+}
+
+.token.function,
+.token.class-name,
+.token.builtin,
+.token.tag {
+    color: var(--tok-func)
+}
+
+.article figure {
+    margin: 1.5rem 0
+}
+
+.article figcaption {
+    margin-top: .5rem;
+    font-size: .9rem;
+    color: var(--muted);
+    text-align: center
+}
+
+.article img {
+    display: block;
+    margin-inline: auto;
+    height: auto
+}
+
+.article figure {
+    margin: 1.5rem 0
+}
+
+.article figcaption {
+    margin-top: .5rem;
+    font-size: .9rem;
+    color: var(--muted);
+    text-align: center
+}
+
+.article img {
+    display: block;
+    margin-inline: auto;
+    height: auto
+}
+
+
+/* Cursor de lupa en las imágenes del artículo */
+.article img[role=button] {
+    cursor: zoom-in
+}
+
+/* Visor */
+.lightbox {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff
+}
+
+.lightbox::backdrop {
+    background: rgba(0, 0, 0, .9)
+}
+
+body:has(.lightbox[open]) {
+    overflow: hidden
+}
+
+.lb-stage {
+    position: absolute;
+    inset: 0 0 3rem 0;
+    display: flex;
+    overflow: auto;
+    padding: 3.5rem 1rem 0;
+    touch-action: pan-x pan-y pinch-zoom
+}
+
+.lb-stage img {
+    margin: auto;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    cursor: zoom-in
+}
+
+.lightbox.zoomed .lb-stage img {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out
+}
+
+.lb-close {
+    position: absolute;
+    top: .8rem;
+    right: 1rem;
+    z-index: 2;
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1.1rem;
+    color: #fff;
+    background: rgba(255, 255, 255, .15);
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 50%;
+    cursor: pointer
+}
+
+.lb-close:hover {
+    background: rgba(255, 255, 255, .3)
+}
+
+.lb-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: .8rem 1rem;
+    text-align: center;
+    font-size: .9rem;
+    color: #ddd
+}
+
+.copy-btn {
+    transition: opacity .15s ease
+}
+
+.copy-btn.is-hidden {
+    opacity: 0;
+    pointer-events: none
+}
+
+
+
+
+.table-scroll {
+    overflow-x: auto;
+    margin-bottom: 1.2rem;
+    -webkit-overflow-scrolling: touch
+}
+
+.table-scroll table {
+    margin-bottom: 0;
+    min-width: 560px
+}
+
+.article td code {
+    white-space: nowrap
+}
+
+@media (max-width: 700px) {
+    .article table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto
+    }
+
+    .article td code {
+        white-space: nowrap
+    }
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>TÍTULO DEL ARTÍCULO · 0bedev</title>
+
+	<meta name="description" content="Documentación, tutoriales, guías y proyectos.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="SECCION" data-category="CATEGORIA" data-post="slug-del-post">
+	<div id="site-header"></div>
+
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+
+		<h1>TÍTULO DEL ARTÍCULO</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<!-- CONTENIDO (usa h2/h3 para el índice; <code class="language-bash"> para colorear) -->
+		<h2>Primera sección</h2>
+		<p>Texto...</p>
+
+		<h2>Segunda sección</h2>
+		<pre><code class="language-bash">echo "hola"</code></pre>
+
+		<h2>Tercera sección</h2>
+		<p>Texto...</p>
+
+		<div class="post-nav" id="post-nav"></div>
+
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>
