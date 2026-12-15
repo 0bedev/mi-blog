@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Instalar y configurar Pipewire · 0bedev</title>
+	<meta name="description" content="Documentación, tutoriales, guías y proyectos.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="tutos" data-category="linux" data-post="comandos-basicos">
+	<div id="site-header"></div>
+
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+
+		<h1>Instalar y configurar Pipewire</h1>
+
+		<p>
+			Estuve investigando como funciona porque qeria entender las cosas del audio en linux lo hice con ayuda de IA
+			en mi sistema principal Artix linux pero en mi PC de pruebas con Void linux decidi saber como instalar y
+			configurarlo asi que aqui lo explicare antes de comenzar debo dejar claro que uso Runit entocnes es un poco
+			mas tecnico o no no lo se, aun sigo experimentando supongo que funciona de la misma forma pero bueno, otra
+			cosa es que PipeWire se inicia directamente desde la sesión del usuario osea que se debe iniciar en cada
+			sesion si solo usas tty o si usas un gestor de ventanas, en mi caso yo uso niri y void con el
+			<code>/home</code> separado asi que este tuto se enfoca en eso pero si despues pruebo otras distros las ire
+			añadiendo.
+		</p>
+
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<h2>Artix Linux (runit)</h2>
+		<p>
+			primero debemos instalar los siguientes paquetes:
+
+		<pre><code class="language-bash">sudo pacman -S pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber pavucontrol</code></pre>
+
+		<ul>
+			<li><code>pipewire</code>: Este es un servidor y framework multimedia para Linux que gestiona el
+				enrutamiento y procesamiento de flujos de audio y video con baja latencia. Reemplaza y unifica funciones
+				que antes requerían servidores separados como PulseAudio y JACK.
+			</li>
+
+			<li><code>pipewire-alsa</code>: Es el componente de compatibilidad que permite que las aplicaciones
+				diseñadas para usar ALSA envíen y reciban audio a través de PipeWire en Linux.
+			</li>
+			<li><code>pipewire-pulse</code>: Es una capa de compatibilidad que permite que las aplicaciones diseñadas
+				para PulseAudio funcionen sobre PipeWire.
+			</li>
+
+			<li><code>pipewire-jack</code>: Es una capa de compatibilidad que permite ejecutar aplicaciones de audio
+				profesional diseñadas para JACK directamente sobre el servidor multimedia PipeWire.
+			</li>
+
+			<li><code>wireplumber</code>: Es el gestor de sesiones y políticas predeterminado para PipeWire, Su función
+				principal es controlar y decidir cómo interactúan entre sí las distintas aplicaciones y dispositivos de
+				audio y video en tu PC.
+			</li>
+
+			<li><code>pavucontrol</code>: Es una herramienta gráfica de control de volumen y mezcla de audio, funciona
+				como interfaz visual para PulseAudio (y también se usa con PipeWire cuando este emula PulseAudio), pero
+				este ya es una herramienta mas que nada para un gestor de ventanas pero igual lo pongo.
+			</li>
+
+
+		</ul>
+		</p>
+
+		<p>
+			Bueno para que es todo esto primero que nada el audio como lo mencione funciona para cada usuario y para que
+			pipewire funciones se necesita de una sesión de usuario activa de D-Bus asi comotambién requiere de la
+			variable XDG_RUNTIME_DIR en su entorno para funcionar correctamente.
+			<br>
+			<mark>D-Bus</mark>: es un sistema de comunicación entre procesos (IPC) muy usado en Linux para que
+			aplicaciones y servicios del sistema intercambien mensajes entre sí.
+			<br>
+			<mark>XDG_RUNTIME_DIR</mark>: es una variable de entorno definida por el directorio base XDG. Su valor
+			establece la ruta al directorio base donde los programas deben almacenar Archivos de tiempo de ejecución
+			específicos del usuario. para hacer mas sencillo Instale <code>elogind</code> o <code>turnstile</code> como
+			su administrador de sesiones Para configurar automáticamente esto.
+			<br>
+			<br>
+			Para esto debemos instalar el dbus si es que no esta instalado ya, y crear un enlace simbolico para que
+			este activo en cada sesion que abramos (si asi lo queremos).
+
+			podemos verificar si ya esta activado con este comando:
+
+		<pre><code class="language-bash">sudo sv status dbus</code></pre>
+		con una salida parecida a esta:
+		<code>run: dbus: (pid 995) 18560s; run: log: (pid 994) 18560s</code>
+		<br>
+		<br>
+		Y para verificar si ya esta definida la variable 'XDG_RUNTIME_DIR' es con el siguiente comando:
+		<pre><code class="language-bash">echo $XDG_RUNTIME_DIR</code></pre>
+		debe tener esta salida:
+		<code>/run/user/1000</code>
+		</p>
+
+		<p>
+			Una explicacion rapida de como funciona es que <code>pipewire-pulse</code> y <code>wireplumber</code> son
+			herramientas que usa pipwire y que esperan su llamado. Una vez con todo esto definido lo unico que hay que
+			hay que hacer es iniciar estos 2 componentes de manera manual o con un script de inicio en nuestro gestor de
+			ventanas para hacer que los 3 componentes se inicien y funcine todo.
+
+			<br>
+			<br>
+			O tambien hacer enlaces simbolicos de estos 2 y iniciar pipewire manualmente o con un script a continuacion
+			ejemplo de los enlaces simbolicos:
+			<br>
+		<ol start="1">
+			<li>Creamos la carpeta de configuración de PipeWire en tu usuario</li>
+			<li>Crea el archivo <code>10-wireplumber.conf</code></li>
+			<li>Crea el archivo <code>20-pipewire-pulse.conf</code></li>
+		</ol>
+
+		<em>
+			Nota En Artix/Arch los paquetes wireplumber y pipewire-pulse no incluyen los archivos de ejemplo
+			<code>10-wireplumber.conf</code> y <code>20-pipewire-pulse.conf</code> en <code>/usr/share</code> asi que
+			hay que crearlos.
+		</em>
+
+		<pre><code class="language-bash">mkdir -p ~/.config/pipewire/pipewire.conf.d</code></pre>
+
+		<pre><code class="language-bash">cat << 'EOF' > ~/.config/pipewire/pipewire.conf.d/10-wireplumber.conf
+context.exec = [
+    { path = "/usr/bin/wireplumber" args = "" }
+]
+EOF
+</code></pre>
+
+		<pre><code class="language-bash">cat << 'EOF' > ~/.config/pipewire/pipewire.conf.d/20-pipewire-pulse.conf
+context.exec = [
+    { path = "/usr/bin/pipewire" args = "-c pipewire-pulse.conf" }
+]
+EOF
+</code></pre>
+
+		Y listo ahora solo hay que iniciar <code>pipewire</code> Si te preguntas que pasa con los paquetes
+		<code>pipewire-alsa</code> y <code>pipewire-jack</code> pues estos
+		no son demonios ni programas que deban arrancarse, sino archivos de configuración y librerías puente que las
+		aplicaciones cargan automáticamente cuando intentan reproducir sonido.
+		</p>
+
+		<h2>Void Linux (runit)</h2>
+		<p>
+			En void linux el proceso es el mismo solamente cambian los nombres de los paquetes y se instalan de esta
+			forma:
+
+		<pre><code class="language-bash">sudo xbps-install -S pipewire wireplumber alsa-pipewire libjack-pipewire pavucontrol</code></pre>
+
+		El paquete <code>pipewire-pulse</code> no existe por separado en esta distribucion porque viene en conjunto con
+		<code>pipewire</code> y a su vez tambien instala <code>wireplumber</code> por defecto pero no estoy seguro asi
+		que igual pon el comando como lo tengo aqui.
+
+		<br>
+		<br>
+
+		Y pues el procedimiento es el mimso solo que aqui pasa algo con las filosofias de cada distro
+		<ul>
+			<li>
+				<b>Filosofía de Void Linux</b>: Void nunca activa cambios globales de configuración automáticamente al
+				instalar un paquete, porque asume que podrías querer usar ALSA puro o PulseAudio tradicional sin que
+				otro paquete te modifique el sistema sin permiso. Por eso guarda los archivos en
+				<code>/usr/share/alsa/alsa.conf.d/</code> (inactivos) y deja que tú los enlaces en
+				<code>/etc/alsa/conf.d/</code> si decides activar PipeWire.
+			</li>
+			<li>
+				<b>Filosofía de Artix / Arch Linux</b>: Cuando instalas <code>pipewire-alsa</code>, el propio paquete ya
+				incluye esos enlaces dentro de <code>/etc/alsa/conf.d/</code> listos para usarse, porque asume que si
+				instalaste ese paquete específico es porque quieres reemplazar ALSA con PipeWire de inmediato.
+		</ul>
+
+		y por eso para el paquete <code>libjack-pipewire</code> es necesario hacer esto:
+
+		<pre><code class="language-bash">mkdir -p /etc/alsa/conf.d
+ln -s /usr/share/alsa/alsa.conf.d/50-pipewire.conf /etc/alsa/conf.d
+ln -s /usr/share/alsa/alsa.conf.d/99-pipewire-default.conf /etc/alsa/conf.d</code></pre>
+		</p>
+
+		<p>
+			Y bueno para los enlaces aqui no tenemos que crear los archivos porque aqui si vienen solo hay que copiar y
+			pegar asi:
+
+		<pre><code class="language-bash">mkdir -p /etc/pipewire/pipewire.conf.d
+ln -s /usr/share/examples/wireplumber/10-wireplumber.conf /etc/pipewire/pipewire.conf.d/</code></pre>
+
+		<pre><code class="language-bash">mkdir -p /etc/pipewire/pipewire.conf.d
+ln -s /usr/share/examples/pipewire/20-pipewire-pulse.conf /etc/pipewire/pipewire.conf.d/
+</code></pre>
+
+		Y ya solo tendriamos que iniciar manuelamente <code>pipewire</code> o con un script.
+		</p>
+
+
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>

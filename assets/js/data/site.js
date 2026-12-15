@@ -58,6 +58,12 @@ export const POSTS =
 			date: "2026-12-07", tags: ["linux", "terminal", "runit"]
 		},
 
+		{
+			section: "tutos", category: "linux", slug: "config_&_install_pipewire",
+			title: "Instalar y configurar Pipewire", description: "Como hacerlo funcionar",
+			date: "2026-12-07", tags: ["linux", "terminal"]
+		},
+
 	];
 
 
