@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Instalar Artix linux base · 0bedev</title>
+	<meta name="description" content="Documentación, tutoriales, guías y proyectos.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="tutos" data-category="linux" data-post="comandos-basicos">
+	<div id="site-header"></div>
+
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+
+		<h1>Artix linux base (Runit)</h1>
+
+		<p class="meta" id="post-meta"></p>
+
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Bueno acabo de instalar Artix linux con runit porque queria algo mas control y un poco mas de dificultad y
+			aqui hago el tutorial de instalacion para el que necesita esto este tutorial asumo que instalaras en un
+			disco vacio, con el <code>/home</code> separado y que es un nvme de 1TB pero no varia mucho solo algunas
+			cosas que quizas agregue despues.
+
+			<br>
+			<br>
+
+			Lo primero como todo es descargar la imagen base oficial y bootearla en una USB no profundizare en esto solo
+			dejarte este comando de ejemplo para hacerlo en linux para bootear la imagen ISO:
+
+		<pre><code class="language-bash">sudo dd if=void-live-x86_64-20250202-base.iso of=/dev/sdX bs=4M status=progress conv=fsync</code></pre>
+
+		Aclaro que la USB debe estar desmontada y deben saber el nombre de esta <code>/dev/sdX</code> y deben poner la
+		ubicacion completa de la iso despues de <code>sudo dd if=</code>
+		</p>
+
+		<p>
+			Bien una vez arrancada en nuestra PC iniciamos sesion como Root:
+		<ul>
+			<li>
+				En artix-live login:, escribe <code>root</code> y presiona Enter.
+			</li>
+			<li>
+				En Password:, escribe <code>artix</code> y presiona Enter (no se verán caracteres al escribir).
+			</li>
+		</ul>
+
+		lo primero es ajustar el teclado a nuestro idioma en mi caso porque uso
+		teclado en español:
+		<br>
+		<br>
+		<pre><code class="language-bash">loadkeys es</code></pre>
+
+		Y revisar tus discos con este comando asi verás el nombre exacto de tu unidad (por ejemplo,
+		nvme0n1 o sda) antes de particionar.
+		<br>
+		<br>
+		<pre><code class="language-bash">lsblk</code></pre>
+		</p>
+
+		<h2>Particionar Disco</h2>
+
+		<p>
+			<em>Nota: si usas un SSD los nombres de las particiones deben quedar como <code>/dev/sda1</code>,
+				<code>sda2</code>, <code>sda3</code> y <code>sda4</code></em>
+			<br>
+			<br>
+			Las partciiones deben quedar mas o menos asi o por lo menos en mi caso:
+
+
+		<table>
+			<tr>
+				<th>Numero</th>
+				<th>Particion</th>
+				<th>Tamaño</th>
+				<th>Tipo</th>
+				<th>Punto de montaje</th>
+				<th>Descripcion</th>
+			</tr>
+
+			<tr>
+				<td>1</td>
+				<td>/dev/nvme0n1p1</td>
+				<td>1G</td>
+				<td><code>EFI System</code></td>
+				<td><code>/boot/efi</code></td>
+				<td>Arranque UEFI y kernels.</td>
+			</tr>
+
+			<tr>
+				<td>2</td>
+				<td>/dev/nvme0n1p2</td>
+				<td>8G</td>
+				<td><code>Linux swap</code></td>
+				<td><code>swap</code></td>
+				<td>Memoria de intercambio, yo como regla siempre uso la mitad de la capacidad que tengo de RAM</td>
+			</tr>
+
+			<tr>
+				<td>3</td>
+				<td>/dev/nvme0n1p3</td>
+				<td>100G</td>
+				<td><code>Linux filesystem</code></td>
+				<td><code>/</code></td>
+				<td>Sistema operativo, programas y caché de paquetes.</td>
+
+			</tr>
+
+			<tr>
+				<td>4</td>
+				<td>/dev/nvme0n1p4</td>
+				<td>Presiona <code>Enter</code> para usar todo el espacio que queda.</td>
+				<td><code>Linux filesystem</code></td>
+				<td><code>/home</code></td>
+				<td>Todo el espacio restante para tus documentos, descargas y configuraciones.</td>
+			</tr>
+
+		</table>
+
+		Ahora explico como se hace esto o como lo hice en mi caso. Usaremos la herramienta <code>cfdisk</code> para
+		crear las particiones:
+		<br>
+		<br>
+
+		<pre><code class="language-bash">cfdisk -z /dev/nvme0n1</code></pre>
+
+		No profundizare aqui como usar esta herramienta pero tengo un post que explica asi que continure.
+		</p>
+
+		<h3>Formatear y montar las particiones</h3>
+
+		<p>
+			Una vez que hayamos guardado las particiones que creamos debemos de formatearlas como lo indica la tabla:
+
+		<pre><code class="language-bash">mkfs.fat -F32 /dev/nvme0n1p1
+mkswap /dev/nvme0n1p2
+mkfs.ext4 /dev/nvme0n1p3
+mkfs.ext4 /dev/nvme0n1p4
+</code></pre>
+
+		Activamos la swap y montamos todo en orden:
+		<br>
+		<br>
+		<pre><code class="language-bash">swapon /dev/nvme0n1p2
+#montamos la raiz en /mnt
+mount /dev/nvme0n1p3 /mnt
+#creamos los directorios /boot/efi y /home
+mkdir -p /mnt/boot/efi /mnt/home
+#y los montamos
+mount /dev/nvme0n1p1 /mnt/boot/efi
+mount /dev/nvme0n1p4 /mnt/home
+</code></pre>
+
+		Bien para cerrar este punto hay que verificar que las particiones quedaron correctamente ejecuta
+		<code>lsblk /dev/nvme0n1</code> y confirma que los puntos de montaje estan así:
+		<br>
+		<br>
+		<ul>
+			<li>
+				<code>nvme0n1p1 → /mnt/boot/efi</code>
+			</li>
+			<li>
+				<code>nvme0n1p2 → [SWAP]</code>
+			</li>
+			<li>
+				<code>nvme0n1p3 → /mnt</code>
+			</li>
+			<li>
+				<code>nvme0n1p4 → /mnt/home</code>
+			</li>
+		</ul>
+		</p>
+
+
+		<h2>Instalacion del sistema base</h2>
+
+		<p>
+			Una vez completado la particion es hora de instalar el sistema base:
+
+		<pre><code class="language-bash">basestrap /mnt base base-devel runit elogind-runit linux linux-firmware vim	</code></pre>
+
+		Destripando el comando:
+		<br>
+		<br>
+
+		<ul>
+			<li>
+				<b><code>basestrap</code></b>: Es el script instalador de Artix (equivalente a pacstrap en Arch Linux).
+				Prepara una estructura básica de carpetas en el destino, descarga los paquetes desde los repositorios de
+				Artix usando pacman y los instala directamente dentro del nuevo sistema sin tocar el Live USB.
+			</li>
+			<li>
+				<b><code>/mnt</code></b>: Es la carpeta de destino donde montaste previamente la partición raíz (/) del
+				disco (y dentro de ella, <code>/mnt/boot/efi</code> y <code>/mnt/home</code>). Todo se instalará allí.
+
+			<li>
+				<b><code>base</code></b>: Es el metapaquete mínimo que constituye el núcleo de cualquier sistema Linux
+				operativo: incluye la shell (bash), herramientas básicas de terminal (ls, cp, mv, grep), el propio
+				gestor de paquetes pacman, librerías C fundamentales (glibc) y utilidades del sistema de archivos.
+			</li>
+
+			<li>
+				<b><code>base-devel</code></b>: Es el conjunto de herramientas necesarias para compilar código fuente y
+				construir paquetes (incluye gcc, make, autoconf, patch, fakeroot y sudo). Aunque no programes, es
+				indispensable en Artix/Arch si más adelante quieres instalar programas desde el AUR.
+			</li>
+
+			<li>
+				<b><code>runit</code></b>: Es el sistema de inicio (init system) y gestor de servicios (PID 1). Es el
+				primer proceso que arranca el kernel al encender la PC y el encargado de levantar los servicios en
+				segundo plano (red, reloj, sesiones), reemplazar a systemd y apagar el equipo de forma segura.
+			</li>
+
+			<li>
+				<b><code>elogind-runit</code></b>: Es el gestor de sesiones de usuario adaptado a runit (extraído del
+				logind de systemd). Se encarga de detectar cuando inicias sesión, crear tu carpeta temporal privada
+				(XDG_RUNTIME_DIR en <code>/run/user/1000</code>), darte permisos sobre el hardware (pantalla, audio,
+				USB) sin ser root y gestionar el apagado o suspensión del equipo.
+			</li>
+
+			<li>
+				<b><code>linux</code></b>: Es el kernel Linux en sí mismo (el núcleo del sistema operativo que comunica
+				tus programas con el procesador, la memoria RAM y los dispositivos).
+			</li>
+
+			<li>
+				<b><code>linux-firmware</code></b>: Es el paquete de microcódigos y firmwares propietarios o binarios
+				que necesitan los componentes modernos de tu hardware para funcionar.
+			</li>
+
+			<li>
+				<b><code>vim</code></b>: Un editor de texto para terminal.
+			</li>
+
+		</ul>
+
+		</p>
+
+		<h2>Generar el archivo <code>fstab </code></h2>
+
+		<p>
+			Un vez se complete la instalacion debemos generar el archivo <code>/etc/fstab</code>este es es un archivo de
+			configuración que define qué discos, particiones o sistemas de archivos como se montan y cómo deben
+			configurarse al iniciar el sistema.
+
+
+		<pre><code class="language-bash">fstabgen -U /mnt >> /mnt/etc/fstab</code></pre>
+
+		Destripando el comando:
+		<br>
+		<br>
+
+		<ul>
+			<li>
+				<b><code>fstabgen</code></b>: Es una herramienta de Artix Linux que inspecciona los sistemas de
+				archivos
+				actualmente montados y activos (como <code>/</code>, <code>/boot/efi</code>,
+				<code>/home y swap</code>)
+				y traduce esa estructura a líneas de texto válidas para el archivo <code>fstab</code>.
+			</li>
+			<li>
+				<b><code>-U</code></b>: Le indica que identifique cada partición usando su UUID (Universally Unique
+				Identifier, un código único de 36 caracteres grabado en el formato de cada partición) en lugar de
+				nombres como /dev/nvme0n1p1. Esto evita que el sistema deje de arrancar si en el futuro conectas
+				otro
+				disco duro y el kernel cambia el orden de los nombres (nvme0n1 vs nvme1n1).
+
+			<li>
+				<b><code>/mnt</code></b>: Es la carpeta raíz que <code>fstabgen</code> toma como referencia para
+				calcular las rutas relativas (por ejemplo, convierte <code>/mnt/home</code> en <code>/home</code> y
+				<code>/mnt/boot/efi</code> en <code>/boot/efi</code>).
+			</li>
+
+			<li>
+				<b><code>>></code></b>: Es el operador de redirección de salida en modo añadir (append).
+			</li>
+
+			<li>
+				<b><code>/mnt/etc/fstab</code></b>: Es la ruta del archivo de configuración del nuevo sistema donde
+				se guardan las reglas de montaje automático al arrancar (File Systems Table).
+			</li>
+
+		</ul>
+
+		Verifica que se haya guardado bien con:
+
+		<pre><code class="language-bash">cat /mnt/etc/fstab</code></pre>
+
+		(Deberías ver los 4 UUID correspondientes a <code>/</code>, <code>/boot/efi</code>, <code>/home</code> y
+		<code>swap</code>).
+
+		</p>
+
+		<h2>Entrar al nuevo sistema y configurarlo</h2>
+
+		<p>
+		<pre><code class="language-bash">artix-chroot /mnt</code></pre>
+		</p>
+
+		Bien una vez ya adentro de nuestro sistema es hora de configurarlo.
+
+		<h3>Configurar zona horaria e idioma</h3>
+
+		<p>
+			Configuramos la zona horaria y sincronizamos el reloj de la BIOS con los siguientes comandos:
+
+		<ol start="1">
+			<li>Creamos un enlace simbolico de el archivo de base de datos oficial que contiene las reglas horarias
+				(desfase UTC y cambios de horario) de esa región hacia la ruta estándar que todos los programas de Linux
+				consultan para saber qué hora local mostrar.</li>
+			<li>Con la herramienta <code>hwclock</code></li> tomamos la hora que tiene actualmente el sistema Linux y la
+			grabamos dentro del chip físico de la placa base (por defecto en formato UTC), creando además el archivo
+			<code>/etc/adjtime</code> para que el sistema recuerde en qué formato quedó guardado.
+		</ol>
+
+		<pre><code class="language-bash">ln -sf /usr/share/zoneinfo/America/Mexico_City /etc/localtime
+hwclock --systohc
+</code></pre>
+
+		Ahora para dejar el sistema en inglés (en_US.UTF-8) y el teclado en español latinoamericano (la-latin1),
+		hacemos lo siguiente:
+
+		<br>
+		<br>
+
+		Usando <code>vim</code> abrimos el archivo <code>/etc/locale.gen</code>
+		<br>
+		<br>
+
+		<pre><code class="language-bash">vim /etc/locale.gen</code></pre>
+
+		Buscamos la línea <code>#en_US.UTF-8 UTF-8</code>, bórra el # para dejarla así:
+		<br>
+		<br>
+
+		<pre><code class="language-bash">en_US.UTF-8 UTF-8</code></pre>
+
+		Despues aplicamos el idioma inglés y teclado latinoamericano asi:
+		<br>
+		<br>
+		<em>Nota: esto solo es para la tty para un entorno grafico se debe configurar aparte</em>
+
+		<pre><code class="language-bash">echo "LANG=en_US.UTF-8" > /etc/locale.conf
+echo "KEYMAP=la-latin1" > /etc/vconsole.conf</code></pre>
+		</p>
+
+		<h3>Configurar hostname, hosts y usuarios</h3>
+
+		<p>
+			Ahora vamos a asignar el nombre de red de tu PC y configurar la resolución local de
+			nombres para que el sistema sepa que nombre apunta a sí mismo, en mi caso fue "0bedev-pc" pero tu puedes
+			poner el que quieras solo ten en cuenta que no debe llevar espacios.
+
+		<pre><code class="language-bash">echo "0bedev-pc" > /etc/hostname
+printf "127.0.0.1\tlocalhost\n::1\t\tlocalhost\n127.0.1.1\t0bedev-pc.localdomain\t0bedev-pc\n" > /etc/hosts
+</code></pre>
+
+
+		Destripamos La primera línea:
+
+		<ul>
+			<li>
+				<code>echo "0bedev-pc"</code>: Imprime el texto 0bedev-pc.
+			</li>
+			<li>
+				<code>></code>: Redirige esa salida y sobrescribe el archivo indicado (si el archivo no existe, lo crea;
+				si ya existe, reemplaza todo su contenido).
+			</li>
+			<li>
+				<code>/etc/hostname</code>: Es el archivo estándar de Linux donde se guarda el nombre con el que se
+				identifica tu equipo en la red local y en el prompt de tu terminal (0bedev@0bedev-pc).
+			</li>
+		</ul>
+
+		La segunda:
+
+		<ul>
+			<li>
+				<code>printf "..."</code>: A diferencia de echo, printf interpreta caracteres especiales de formato como
+				<code>\t</code> (tabulación) y <code>\n</code> (salto de línea), generando tres líneas limpias dentro
+				del archivo <code>/etc/hosts</code> (el directorio telefónico local que el sistema consulta antes de
+				usar DNS de internet):
+			</li>
+			<li>
+				<code>127.0.0.1\nlocalhost</code>: Asocia la dirección de bucle local (loopback) en IPv4 al nombre
+				localhost.
+			</li>
+			<li>
+				<code>::1/tlocalhost</code>: Hace exactamente lo mismo pero para IPv6.
+			</li>
+			<li>
+				<code>127.0.1.1/t0bedev-pc.localdomain/t0bedev-pc</code>: Vincula el nombre propio de tu equipo
+				(0bedev-pc) a una dirección local. Sin esta tercera línea, programas como sudo, servidores web locales o
+				entornos gráficos pueden quedarse congelados varios segundos intentando preguntar a internet qué IP
+				tiene 0bedev-pc.
+
+			</li>
+			<li>
+				<code>></code>: Redirige esa salida y sobrescribe el archivo indicado (si el archivo no existe, lo crea;
+				si ya existe, reemplaza todo su contenido).
+			</li>
+			<li>
+				<code>/etc/hosts</code>: Es un archivo de texto plano que asocia direcciones IP (IPv4 o IPv6) con
+				nombres de host antes de consultar los servidores DNS.
+			</li>
+		</ul>
+		</p>
+
+		<p>
+			Ahora asignamos una contraseña al root con este comando:
+
+		<pre><code class="language-bash">passwd</code></pre>
+		</p>
+
+		<p>
+			Crea tu usuario y ponle contraseña:
+
+		<pre><code class="language-bash">useradd -m -G wheel -s /bin/bash tu_usuario
+passwd tu_usuario
+</code></pre>
+		</p>
+
+		<p>
+			Habilitamos <code>sudo</code> para nuestro usuario
+
+		<pre><code class="language-bash">EDITOR=vim visudo</code></pre>
+
+		Este comando abre de forma segura el archivo <code>/etc/sudoers</code> usando vim, ste archivo define quién
+		puede ejecutar qué comandos como qué usuarios y bajo qué condiciones.
+		<br>
+		Busca la línea <code># %wheel ALL=(ALL:ALL) ALL</code>, borra el <code>#</code> y el espacio para que quede
+		<code>%wheel ALL=(ALL:ALL) ALL</code>, esto permite que cualquier usuario del grupo wheel ejecute cualquier
+		comando con privilegios administrativos (<code>sudo</code>) pidiendo su contraseña.
+		</p>
+
+		<h3>Ultimos pasos red y grub</h3>
+
+		<p>
+			Ahora necesitamos una herramienta para gestionar la red y sera <code>networkmanager</code>
+
+			lo instalaremos con el siguiente comando:
+
+		<pre><code class="language-bash">pacman -S networkmanager networkmanager-runit</code></pre>
+
+		¿Porque necesitamos 2 paquetes?
+		<ul>
+			<li>
+				<code>networkmanager</code>: es el programa principal o servicio que
+				se encargara de gestionar la red y cuentas con las herramientas para nosotros configurar nuestra red.
+			</li>
+			<li>
+				<code>networkmanager-runit</code>: es el paquete que proporciona los scripts y archivos de servicio de
+				<code>runit</code> para ejecutar y gestionar el servicio de NetworkManager.
+			</li>
+		</ul>
+		</p>
+		<p>
+
+			Una vez instalados debemos crear un enlace simbolico de <code>NetworkManager</code> para dejarlo
+			funcionando correctamente.
+
+		<pre><code class="language-bash">ln -s /etc/runit/sv/NetworkManager /etc/runit/runsvdir/default/</code></pre>
+
+		</p>
+
+		<p>
+			Ahora para concluir instalaremos el gestor de arranque GRUB, copiaremos su ejecutable en la partición EFI
+			del disco, para registrar el sistema en la placa base (UEFI) y generaremos el menú visual que te permitira
+			arrancar Artix Linux al encender la computadora.
+
+			<br>
+			<br>
+
+			Primero instalamos los paquetes neecsarios:
+
+		<pre><code class="language-bash">pacman -S grub efibootmgr</code></pre>
+
+		<ul>
+			<li>
+				<code>grub</code>: Este el gestor de arranque (bootloader) propiamente dicho. Es el programa que aparece
+				nada más encender la PC, carga el kernel Linux en la memoria RAM y le pasa el control para que el
+				sistema operativo empiece a arrancar.
+
+			</li>
+
+			<li>
+				<code>efibootmgr</code>: Es una herramienta que permite a Linux comunicarse con la memoria NVRAM de tu
+				placa base UEFI. Sin este paquete, GRUB puede copiar sus archivos al disco duro, pero la BIOS/UEFI de tu
+				tarjeta madre nunca se enterará de que existe una nueva entrada llamada "Artix" para arrancarla.
+			</li>
+		</ul>
+
+		</p>
+
+		<p>
+			Instalamos el GRUB en el disco y en la UEFI:
+		<pre><code class="language-bash">grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Artix</code></pre>
+
+		<ul>
+			<li>
+				<code>grub-install</code>: El instalador del gestor de arranque.
+			</li>
+			<li>
+				<code>--target=x86_64-efi</code>: Indica que debe compilar e instalar la versión moderna para
+				procesadores de 64 bits (x86_64) en modo UEFI.
+			</li>
+			<li>
+				<code>--efi-directory=/boot/efi</code>: Señala la carpeta donde montamos la partición EFI (nvme0n1p1).
+				Allí creará la ruta <code>/boot/efi/EFI/Artix/grubx64.efi</code>.
+			</li>
+			<li>
+				<code>--bootloader-id=Artix</code>: Define el nombre de la carpeta dentro de la partición EFI y el
+				nombre visible (Artix) con el que aparecerá en el menú de arranque de la placa base.
+			</li>
+		</ul>
+
+		</p>
+
+		<p>
+
+			Y Una vez instalado, GRUB necesita un mapa para saber qué kernels Linux tienes
+			instalados y en qué partición raíz (<code>/</code>) están asi que lo generamos con el siguiente comando.
+
+		<pre><code class="language-bash">grub-mkconfig -o /boot/grub/grub.cfg</code></pre>
+
+		<ul>
+			<li>
+				<code>grub-mkconfig</code>: Es un generador automático que escanea tu carpeta <code>/boot</code>
+				(buscando archivos como <code>vmlinuz-linux</code> e <code>initramfs-linux.img</code>) y lee las reglas
+				de <code>/etc/default/grub</code> y <code>/etc/grub.d/</code>.
+			</li>
+			<li>
+				<code>-o /boot/grub/grub.cfg</code>: La opción </code>-o</code> (output) guarda todo ese menú generado
+				dentro del archivo de configuración final que GRUB lee cada vez que enciendes la computadora.
+				<br>
+				<br>
+
+			</li>
+		</ul>
+		<em>
+			Nota: Cada vez que modiques <code>/etc/default/grub</code> o borres entradas viejas, debes volver a
+			ejecutar este comando con <code>sudo</code>.
+		</em>
+		</p>
+
+		<p>
+			Y listo tendriamos ya nuestro Artix Linux con Runit instalado en nuestra pc ahora solo salimos desmontamos
+			nuestra particion y reiniciamos
+
+		<pre><code class="language-bash">exit
+umount -R /mnt
+reboot
+</code></pre>
+
+		<em>Retira el USB cuando la pantalla se apague.</em>
+
+		</p>
+
+
+
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>

@@ -33,6 +33,7 @@ export const SITE = {
 				description: "Tutoriales paso a paso.",
 				categories:
 					[
+						{ slug: "linux", title: "Linux" },
 					]
 			},
 
@@ -51,6 +52,11 @@ export const SITE = {
 // Un artículo nuevo = crear su .html + añadir un objeto aquí.
 export const POSTS =
 	[
+		{
+			section: "tutos", category: "linux", slug: "install_artix_linux_base_runit",
+			title: "Instalar y configurar Artix linux base con runit", description: "Como instalar Artix linux con el sistema de inicio runit",
+			date: "2026-12-07", tags: ["linux", "terminal", "runit"]
+		},
 
 	];
 
