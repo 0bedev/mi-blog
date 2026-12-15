@@ -6,10 +6,11 @@ import { initSearch } from "./search.js";
 import { initArticle } from "./article.js";
 import { initLightbox } from "./lightbox.js";
 
+
 renderHeader();   // primero: crea los botones que usan los demás módulos
 renderFooter();   //crea el pie de pagina 
 initTheme();	  //cambiar tema
 renderPage();     // inicio, secciones, categorías, migas
 initSearch();     // buscar.html
 initArticle();    // artículos: meta, índice, anterior/siguiente, código
-initLightbox();   // ← añadir al final
+initLightbox();   // visor de imágenes
