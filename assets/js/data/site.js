@@ -44,6 +44,7 @@ export const SITE = {
 				description: "Procedimientos y referencias.",
 				categories:
 					[
+						{ slug: "android", title: "Android" },
 					]
 			},
 		],
@@ -62,6 +63,12 @@ export const POSTS =
 			section: "tutos", category: "linux", slug: "config_&_install_pipewire",
 			title: "Instalar y configurar Pipewire", description: "Como hacerlo funcionar",
 			date: "2026-12-07", tags: ["linux", "terminal"]
+		},
+
+		{
+			section: "guias", category: "android", slug: "android-studio",
+			title: "Android Studio New Project", description: "Entender la estructura de un proyecto.",
+			date: "2026-10-31", tags: ["poo", "programacion", "android"]
 		},
 
 	];

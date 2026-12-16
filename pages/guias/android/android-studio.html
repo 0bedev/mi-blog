@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android Studio · 0bedev</title>
+    <meta name="description" content="Documentación, tutoriales, guías y proyectos.">
+
+    <script>
+        try {
+            var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            document.documentElement.dataset.theme = t
+        } catch (e) {
+
+        }
+    </script>
+
+    <link rel="stylesheet" href="../../../assets/css/base.css">
+    <link rel="stylesheet" href="../../../assets/css/layout.css">
+    <link rel="stylesheet" href="../../../assets/css/components.css">
+    <link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="guias" data-category="android" data-post="android-studio">
+    <div id="site-header"></div>
+
+    <main class="container article">
+        <nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+
+        <h1>¿Como iniciar en Android Studio?</h1>
+
+        <p>
+            Lo primero que hay que hacer es tener instalado <a href=https://developer.android.com/studio/?hl=es-419>
+                Android
+                Studio</a> en nuestro sistema yo uso linux asi que este post esta enfocado en este sistema pero creo
+            y se supone que no debe cambiar tanto en algun otro, tambien tomar en cuenta que usare una plantilla de
+            proyecto vacia (No Activity) osea sin nada un proyecto nuevo limpio donde analizaremos paso a paso la
+            estructura de este y tener mejor entendimiento asi como tambien usaremos el lenguaje Kotlin unicamente el
+            cual es el estandar actualmente y el mas moderno, y como lenguaje de configuración de compilación usare
+            Kotlin DSL (mas adelante explico estos).
+        </p>
+
+        <p class="meta" id="post-meta"></p>
+        <nav class="toc" id="toc" aria-label="Índice"></nav>
+
+        <h2>Primeros pasos</h2>
+        <p>Al tenerlo instalado y ejecutarlo veremos la siguiente pantalla:</p>
+        <figure>
+            <img src="../../../assets/img/guias/android/android-studio-new-project/intefas-principal.png"
+                alt="Interfas principal Android Studio" width="900" height="420" loading="lazy">
+            <figcaption>Interfas principal</figcaption>
+        </figure>
+        <p>Le daremos a New Project y escojeremos y en 'No Activity', daremos click en next y veremos la siguiente
+            ventana de dialogo:</p>
+
+        <figure>
+            <img src="../../../assets/img/guias/android/android-studio-new-project/new-project.png"
+                alt="Ventana New project" width="900" height="420" loading="lazy">
+            <figcaption>Ventana New Project</figcaption>
+        </figure>
+
+        <p><code>Name</code>: Es el nombre de nuestra aplicacion este debe de iniciar siempre en mayusculas como
+            sugerencia.
+
+            <br>
+            <br>
+
+            <code>Package name</code>: El sistema operativo Android usa este nombre para saber que tu app es única y
+            para distinguirla de cualquier otra instalada en el teléfono, Es el carnet de identidad con el que Google
+            Play reconoce tu aplicación. Si subes una actualización, debe tener exactamente el mismo identificador para
+            que la tienda sepa que es una nueva versión, Herramientas como Firebase, Google Login, AdMob o
+            notificaciones push lo utilizan para vincular tu proyecto con sus servidores y en la estructura del código
+            define la ruta de carpetas donde se guarda el código fuente de tu proyecto en Java o Kotlin (por ejemplo,
+            organizando los archivos dentro de <code>/main/java/com/example/myapplication)</code>.
+            <br>
+            <mark>Recomendación importante:</mark> El valor <code>com.example...</code> es solo una plantilla por
+            defecto que pone Android Studio para empezar. Debes cambiarlo por uno personalizado
+            (por ejemplo: <code>com.tuempresa.nombreapp</code>) antes de distribuirla.
+
+            <br>
+            <br>
+
+            <code>Save location</code>: Esta es la ruta en donde se guarda tu proyecto sin mas.
+
+            <br>
+            <br>
+
+            <code>Languaje</code>: Aqui elegiremos el lenguaje en este caso Kotlin.
+
+            <br>
+            <br>
+
+            <code>Minimum SDK</code>:El Minimum SDK (minSdk) significa el nivel de API más antiguo de Android
+            en el que se puede instalar y ejecutar tu aplicación.
+
+            <br>
+            <br>
+
+            <code>Build configuration language</code>:(lenguaje de configuración de compilación) en Android Studio es el
+            lenguaje utilizado para escribir los scripts que controlan cómo se compila, empaqueta y construye tu
+            aplicación mediante la herramienta Gradle. Al crear o configurar un proyecto en Android Studio, puedes
+            elegir entre dos lenguajes para tus archivos de configuración:
+
+            <br>
+
+            <mark>• Kotlin DSL (.gradle.kts)</mark>: Es el estándar moderno recomendado por Google. Ofrece
+            autocompletado avanzado, mejor tipado y mayor seguridad en el código de los scripts.
+            <br>
+            <mark>• Groovy DSL (.gradle)</mark>: Es el lenguaje tradicional basado en Groovy que se ha usado durante
+            años en Android
+            y Java.
+
+            <br>
+            <br>
+
+            <mark>¿Para qué sirve?</mark>
+
+            A través de estos archivos de configuración (como <code>build.gradle.kts</code>), defines aspectos clave del
+            proyecto como:
+            <lu>
+                <li><b>Versiones del SDK</b>: El minSdk y el targetSdk.</li>
+
+                <li><b>Dependencias</b>: Las librerías externas o módulos que necesites para tu app.</li>
+
+                <li><b>Variantes de compilación</b>: Configurar versiones de prueba (debug) o versiones finales
+                    (release),
+                    incluyendo la ofuscación o minimización de código.</li>
+
+                <li><b>Identidad de la app</b>: El namespace o identificador del paquete.</li>
+            </lu>
+
+
+            <br>
+            <br>
+
+            Una vez definido esto daremos click en <b>Finish</b> y nuestro proyecto estara creado y listo para que
+            trabajemos en el. Pero antes de todo cuando creas un proyecto nuevo, Android Studio inicia automáticamente
+            el Gradle Daemon para realizar la sincronización inicial (<mark>Gradle Sync</mark>) y debes esperar a ver el
+            mensaje <code>BUILD SUCCESSFUL</code>.
+
+        <figure>
+            <img src="../../../assets/img/guias/android/android-studio-new-project/build-successfull.png"
+                alt="mensaje BUILD SUCCESSFUL" width="1600" height="900" loading="lazy">
+            <figcaption>Aviso <code>BUILD SUCCESSFUL</code></figcaption>
+        </figure>
+
+
+
+
+        <b>¿Qué hace Gradle Sync al iniciar?</b>
+        <br>
+        <ol start="1">
+            <li>
+                Descarga de componentes: Al crear el proyecto, Gradle Daemon se conecta a internet para
+                descargar las
+                librerías base de Android.
+            </li>
+            <li>
+                Primer arranque: Configura el entorno por primera vez.
+            </li>
+            <li>
+                Modo de espera: Una vez que termina, el Daemon se queda activo en segundo plano. Las siguientes veces
+                que se compile la app el proceso sera más rápido.
+            </li>
+        </ol>
+
+        <b>¿Que hace despues?</b>
+        <br>
+        <lu>
+            <li><b>Analiza la estructura del proyecto</b>: Lee los archivos de configuración para entender cuántos
+                módulos
+                tienes, cómo se relacionan y qué versión del SDK o de Java estás utilizando.
+                <br>
+            </li>
+            <li><b>Descarga las dependencias</b>: Revisa la lista de bibliotecas o librerías externas declaradas (por
+                ejemplo, en dependencies) y, si no las tienes en tu equipo, se conecta a internet para descargarlas
+                desde
+                repositorios
+                como Google o Maven Central.
+                <br>
+            </li>
+            <li><b>Configura el autocompletado y la indexación</b>: Actualiza el editor de Android Studio para que
+                reconozca el código de las librerías nuevas, permitiendo que funciones como el autocompletado (code
+                completion), la
+                navegación de código y las alertas de errores funcionen correctamente.
+                <br>
+            </li>
+            <li>
+                <b>Prepara el sistema de compilación</b>: Alinea a Android Studio con Gradle para que sepas qué tareas
+                ejecutar al momento de compilar tu aplicación o generar un archivo APK / App Bundle.
+            </li>
+        </lu>
+        </p>
+
+        <h2>Errores iniciales</h2>
+        <p> Si al compilar por primera vez o te sales y despues entras de nuevo y al hacer <mark>Gradle Sync</mark> te
+            sale un mensaje de error como este:
+
+        <figure>
+            <img src="../../../assets/img/guias/android/android-studio-new-project/Build-failed-with-an-exception0.png"
+                alt="mensaje FAILURE: Build failed with an exception." width="1600" height="900" loading="lazy">
+            <figcaption>Aviso <code>FAILURE: Build failed with an exception.</code></figcaption>
+        </figure>
+
+        No debeis temer, debemos aprender a leer los logs en este caso nos dijo lo siguiente:
+        <br>
+        <br>
+        <ul>
+            <li><b>El síntoma</b>: <code>BUILD FAILED</code> (La compilación falló y no se pudo crear la aplicación).
+                <br>
+            </li>
+            <li><b>La causa exacta</b>: Las dependencias <code>androidx.core:core:1.19.1</code> y <code>core-ktx</code>
+                necesitan compilarse con la versión 37 de las APIs de Android, pero mi proyecto usa la 36.1.
+                <br>
+            </li>
+            <li><b>La solución recomendada</b>: El propio log dice textualmente: "Recommended action: Update this
+                project
+                to use a newer compileSdk of at least 37".
+            </li>
+        </ul>
+        <br>
+        <br>
+
+        Y es lo que haremos a continuacion pero primero haremos un parentesis en el siguinete tema:
+        </p>
+
+        <h2>Estructura del proyecto</h2>
+        <p>
+            En la parte superior izquierda (si eres diestro) veremos una carpetita en la barra del costado puede que la
+            tengas desplegada o no pero esto se hace pulsandola.
+            <br>
+            Al hacerlo veras que se despliega lo siguiente aqui veras la estructura de tu proyecto:
+        <figure>
+            <img class="no-zoom"
+                src="../../../assets/img/guias/android/android-studio-new-project/project-structure.png"
+                alt="Estructura del proyecto" width="400" height="200" loading="lazy">
+            <figcaption>Estructura del proyecto</figcaption>
+        </figure>
+
+        Hay que tener en cuenta esto, existen varias vistas para tu proyecto que sirven para distintas cosas a
+        continuacion las describo:
+
+        <figure>
+            <img class="no-zoom"
+                src="../../../assets/img/guias/android/android-studio-new-project/estructures-project.png"
+                alt="Estructuras" width="200" height="100" loading="lazy">
+            <figcaption>Estructuras</figcaption>
+        </figure>
+
+        <ul>
+            <li><b>Android</b>: Presenta una vista especializada para proyectos Android. Agrupa el código, los recursos,
+                el manifiesto y los archivos de compilación de una forma más sencilla.
+                Util para: desarrollar pantallas, lógica, recursos visuales y funcionalidades de tu app.
+            </li>
+            <li>
+                <b>Scratches and Consoles</b>: Reúne archivos temporales de experimentación (scratches) y consolas
+                disponibles en el IDE. Util para: probar ideas, escribir código temporal o trabajar con consolas sin
+                incorporarlo directamente a la app.
+            </li>
+            <li>
+                <b>Open Files</b>: Muestra los archivos que tienes abiertos en el editor. Usalo para cambiar
+                rápidamente entre archivos cuando trabajas con varias clases a la vez.
+            </li>
+            <li>
+                <b>Project Non-Source Files</b>: Da prioridad a los archivos que no son código fuente, como
+                configuraciones, scripts y otros archivos auxiliares. Úsala para: investigar Gradle, configuraciones del
+                proyecto y archivos de soporte.
+            </li>
+            <li>
+                <b>Project Source Files</b>: Organiza la navegación alrededor de los archivos fuente del proyecto y sus
+                directorios asociados, en lugar de presentar todos los archivos auxiliares por igual. Úsala para:
+                localizar código fuente y entender cómo se distribuye dentro del proyecto.
+            </li>
+            <li>
+                <b>Tests</b>: Se centra en los archivos relacionados con las pruebas automatizadas. En Android es
+                habitual encontrar pruebas locales en <code>src/test/</code> y pruebas instrumentadas en
+                <code>src/androidTest/</code>. Úsala para: comprobar la lógica de tu aplicación y verificar su
+                funcionamiento.
+            </li>
+            <li>
+                <b>Production</b>: Se centra en los archivos de producción, es decir, los que forman parte de la
+                aplicación real, excluyendo el código destinado exclusivamente a pruebas. Úsala para: concentrarte en el
+                código que se entrega a los usuarios.
+            </li>
+            <li>
+                <b>Project Files</b>: Permite explorar los archivos del proyecto con una organización más cercana a su
+                estructura física, incluyendo archivos y directorios que otras vistas pueden agrupar u ocultar. Úsala
+                para: localizar archivos de configuración y examinar la estructura completa.
+            </li>
+            <li>
+                <b>Packages</b>: Agrupa los archivos de código según sus paquetes de Java o Kotlin, mostrando una
+                estructura lógica. Por ejemplo, en lugar de ver cada carpeta física por separado, puedes encontrar
+                <code>com.catalystudio.myapp</code> (en mi caso) como una jerarquía organizada. Úsala para: navegar
+                entre clases,
+                paquetes, repositorios y ViewModels.
+            </li>
+            <li>
+                <b>Project</b>: Muestra la estructura de archivos y carpetas del proyecto de forma general, parecida a
+                un
+                explorador de archivos de Linux. Úsala para: entender dónde están los archivos, explorar carpetas y
+                localizar recursos.
+            </li>
+        </ul>
+
+        La vista Android te ofrece una organización cómoda para desarrollar la considero estandar para desarrollar,
+        mientras que Project ayuda a entender cómo está organizado el proyecto en disco.
+        <br>
+        <br>
+        Ahora voy a explicar los archivos que hay en un proyecto. Quiero que se entienda no solamente qué hace cada
+        uno, sino también por qué existe, cuándo se utiliza y si se necesita modificarlo.
+        <br>
+        <br>
+
+        <mark>Un proyecto tiene cuatro grandes áreas:</mark>
+
+        <ol start="1">
+            <li><code>manifests</code>: configuración de la aplicación.</li>
+            <li><code>kotlin + java</code>: programación y lógica.</li>
+            <li><code>res</code>: recursos de la aplicación.</li>
+            <li><code>Gradle Scripts</code>: configuración de compilación y dependencias.</li>
+        </ol>
+
+        <b>1. Manifests: identidad y configuración de la aplicación</b>
+        <br>
+        En esta carpeta tienes:
+        <figure>
+            <img class="no-zoom"
+                src="../../../assets/img/guias/android/android-studio-new-project/carpeta-manifests.png"
+                alt="carpeta manifests" width="400" height="200" loading="lazy">
+            <figcaption>Carpeta <code>manifests</code></figcaption>
+        </figure>
+
+        El archivo <code>AndroidManifest.xml</code> es uno de los archivos fundamentales de Android. Es como la
+        declaración oficial de tu aplicación ante el sistema operativo.
+        <br>
+        Le indica a Android información como:
+        <ul>
+            <li>Qué componentes tiene tu aplicación.</li>
+            <li>Qué actividades puede ejecutar.</li>
+            <li>Qué permisos necesita.</li>
+            <li>Qué servicios utiliza.</li>
+            <li>Qué actividad debe iniciarse al abrirla.</li>
+            <li>Qué características y configuraciones tiene.</li>
+
+        </ul>
+
+
+
+
+        </p>
+
+
+
+
+
+        <div class="post-nav" id="post-nav"></div>
+    </main>
+
+    <div id="site-footer"></div>
+    <script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>
