@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>Preparar distro Linux para un entorno gráfico · 0bedev</title>
+
+	<meta name="description"
+		content="Guía para actualizar y preparar una instalación base de Linux antes de instalar un entorno gráfico, con notas para distintas distribuciones y hardware.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="guias" data-category="linux" data-post="preparing_linux_for_graphical">
+	<div id="site-header"></div>
+
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+
+		<h1>Preparar una distribución Linux para instalar un entorno gráfico</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Una vez instalado un sistema Linux en modo base, todavía conviene revisar algunas cosas antes de instalar un
+			entorno gráfico: actualizar el sistema, identificar el hardware y comprobar que la red y los servicios
+			necesarios funcionan. Esta guía reúne ese proceso y añade ejemplos para varias distribuciones.
+		</p>
+
+		<p>
+			Los objetivos son parecidos entre distribuciones, pero los comandos, los nombres de los paquetes y la forma
+			de
+			iniciar servicios pueden cambiar. Por eso, no copies todos los ejemplos: identifica primero qué distribución
+			y sistema de inicio tienes y sigue solamente la sección correspondiente. Los pasos de hardware también
+			dependen
+			de los componentes de cada computadora.
+		</p>
+
+		<p>
+			Esta guía parte de que ya tienes Linux instalado, una cuenta de usuario con permisos administrativos y
+			acceso a
+			una terminal. No cubre la instalación desde una ISO ni la instalación de un escritorio específico. Tómala
+			como
+			una guía para saber qué revisar y cómo orientarte, no como una receta universal: los comandos de paquetes
+			son
+			ejemplos para las distribuciones nombradas y debes verificar las instrucciones de tu versión antes de
+			usarlos.
+		</p>
+
+		<h2>1. Identificar la distribución y el hardware</h2>
+
+		<p>
+			Antes de instalar paquetes, averigua qué distribución y kernel estás usando. Estos comandos sirven en la
+			mayoría de las distribuciones Linux:
+		</p>
+
+		<pre><code class="language-bash">cat /etc/os-release
+uname -r</code></pre>
+
+		<p>
+			El primer comando muestra información de la distribución; el segundo, la versión del kernel en ejecución.
+			Para identificar tarjetas de video, red y otros dispositivos PCI puedes usar <code>lspci</code>. Para
+			dispositivos USB, puedes usar <code>lsusb</code>:
+		</p>
+
+		<pre><code class="language-bash">lspci -k
+lsusb</code></pre>
+
+		<p>
+			La opción <code>-k</code> de <code>lspci</code> muestra, entre otros datos, el módulo del kernel asociado a
+			cada
+			dispositivo. Si los comandos no existen en tu sistema, instala los paquetes que los contienen usando el
+			gestor
+			de paquetes de tu distribución. El nombre de esos paquetes puede variar.
+		</p>
+
+		<h2>2. Actualizar el sistema</h2>
+
+		<p>
+			Antes de agregar componentes, aplica las actualizaciones disponibles. Usa solo el comando de tu
+			distribución;
+			no mezcles repositorios ni gestores de paquetes de distintas familias.
+		</p>
+
+		<ul>
+			<li><b>Debian y Ubuntu:</b> <code>sudo apt update &amp;&amp; sudo apt upgrade</code></li>
+			<li><b>Fedora:</b> <code>sudo dnf upgrade --refresh</code></li>
+			<li><b>Arch y Artix:</b> <code>sudo pacman -Syu</code></li>
+			<li><b>openSUSE Leap:</b> <code>sudo zypper refresh &amp;&amp; sudo zypper update</code></li>
+			<li><b>openSUSE Tumbleweed:</b> consulta el procedimiento de actualización recomendado para Tumbleweed;
+				normalmente se utiliza <code>sudo zypper dup</code>.</li>
+		</ul>
+
+		<p>
+			Estos son ejemplos para las distribuciones mencionadas; sus derivadas pueden tener diferencias. Lee los
+			mensajes del gestor de paquetes antes de confirmar cambios y reinicia si se actualizó el kernel o algún
+			componente que lo requiera.
+		</p>
+
+		<h2>3. Revisar la red y los servicios</h2>
+
+		<p>
+			Comprueba que tienes conexión y que puedes acceder a los repositorios de tu distribución. Si usas
+			NetworkManager,
+			puedes revisar el estado de los dispositivos con:
+		</p>
+
+		<pre><code class="language-bash">nmcli device status</code></pre>
+
+		<p>
+			El comando <code>nmcli</code> forma parte de NetworkManager. Si no está instalado o no utilizas
+			NetworkManager,
+			usa la herramienta de red que corresponda a tu instalación.
+		</p>
+
+		<p>
+			La forma de habilitar un servicio depende del sistema de inicio. No basta con instalar un paquete si el
+			servicio
+			necesario no está iniciado. Como referencia, estos son ejemplos para algunos sistemas:
+		</p>
+
+		<ul>
+			<li>
+				<b>systemd:</b> para habilitar NetworkManager ahora y en los siguientes arranques, normalmente se usa
+				<code>sudo systemctl enable --now NetworkManager</code>. El nombre del servicio puede variar.
+			</li>
+			<li>
+				<b>OpenRC:</b> cuando el paquete proporciona un servicio llamado <code>NetworkManager</code>,
+				normalmente se
+				agrega al nivel de inicio predeterminado con <code>sudo rc-update add NetworkManager default</code> y se
+				inicia con <code>sudo rc-service NetworkManager start</code>.
+			</li>
+			<li>
+				<b>Runit:</b> la ubicación del directorio de servicios activos depende de la distribución y de cómo fue
+				configurada la instalación. En Artix, revisa el método usado en la
+				<a href="../../tutos/linux/install_artix_linux_base_runit.html">guía de instalación de Artix con
+					Runit</a>
+				y confirma que el servicio aparece activo después de reiniciar.
+			</li>
+		</ul>
+
+		<p>
+			Algunos entornos gráficos y componentes de escritorio necesitan servicios como D-Bus y un gestor de sesiones
+			(como <code>elogind</code> o una alternativa de la distribución). Verifica qué paquetes y servicios
+			recomienda
+			la documentación de tu distribución y habilítalos con el método de tu sistema de inicio. No instales varias
+			implementaciones de gestión de sesiones sin saber cuál necesitas.
+		</p>
+
+		<h2>4. Firmware, microcódigo y drivers</h2>
+
+		<h3>Firmware y controladores no son exactamente lo mismo</h3>
+
+		<p>Estos términos suelen confundirse, pero describen capas distintas:</p>
+
+		<ul>
+			<li>
+				<b>Módulo del kernel:</b> permite que Linux se comunique con el dispositivo. Para gráficos AMD puede
+				aparecer
+				<code>amdgpu</code>; para Intel, <code>i915</code> o <code>xe</code>. Muchos vienen incluidos con el
+				kernel,
+				por lo que no se instalan como un paquete llamado igual.
+			</li>
+			<li>
+				<b>Mesa:</b> aporta componentes de espacio de usuario para OpenGL y otros gráficos. Que el módulo del
+				kernel
+				esté cargado no significa por sí solo que toda la aceleración gráfica esté correctamente instalada.
+			</li>
+			<li>
+				<b>Vulkan:</b> es otra interfaz gráfica, utilizada por ciertos juegos y aplicaciones. Su controlador
+				puede
+				ser un paquete separado y es opcional si ningún programa que usarás lo necesita.
+			</li>
+			<li>
+				<b>Firmware:</b> archivos que algunos dispositivos necesitan para funcionar. Se distribuye en paquetes
+				cuyo
+				nombre varía; <code>linux-firmware</code> es común en algunas distribuciones, pero no es un instalador
+				universal de drivers.
+			</li>
+		</ul>
+
+		<p>
+			Por eso, antes de instalar algo, identifica el dispositivo con <code>lspci -k</code>, mira qué módulo está
+			en
+			uso y comprueba qué paquetes ya tienes. Si un dispositivo no funciona, investiga si falta un módulo, un
+			componente de usuario o firmware: instalar Mesa no soluciona necesariamente un problema de firmware, y
+			viceversa.
+		</p>
+
+		<h3>Controladores gráficos según el fabricante</h3>
+
+		<p>
+			La siguiente tabla resume las opciones habituales para las GPU. Es una orientación, no una lista de paquetes
+			para instalar tal cual: los nombres cambian según la distribución, la generación de la tarjeta y el kernel.
+			Primero identifica tu GPU y el módulo que está usando con <code>lspci -k</code>.
+		</p>
+
+		<table>
+			<thead>
+				<tr>
+					<th>Fabricante</th>
+					<th>Módulo del kernel habitual</th>
+					<th>Gráficos y aceleración</th>
+					<th>Qué tener en cuenta</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Intel</td>
+					<td><code>i915</code> o <code>xe</code>, según la generación de la GPU y el kernel.</td>
+					<td>Mesa; el paquete de Vulkan depende de la distribución.</td>
+					<td>El controlador suele venir con el kernel. No instales otro paquete de video sin comprobar si
+						hace falta.</td>
+				</tr>
+				<tr>
+					<td>AMD</td>
+					<td><code>amdgpu</code> en muchas GPU modernas; <code>radeon</code> en algunos modelos antiguos.
+					</td>
+					<td>Mesa; los paquetes de Vulkan varían según la distribución.</td>
+					<td>Algunos dispositivos necesitan firmware. El firmware no es lo mismo que el controlador del
+						kernel.</td>
+				</tr>
+				<tr>
+					<td>NVIDIA</td>
+					<td><code>nouveau</code> o un módulo de NVIDIA compatible con el modelo y el kernel.</td>
+					<td>La pila gráfica depende de la opción de controlador elegida.</td>
+					<td>La instalación puede requerir repositorios y pasos específicos de la distribución; se explica
+						aparte.</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<h3>¿Qué paquetes necesito para Intel o AMD?</h3>
+
+		<p>
+			En Intel y AMD, el módulo del kernel normalmente ya viene con el kernel instalado; no busques un paquete
+			llamado
+			<code>i915</code> o <code>amdgpu</code> como primer paso: esos son nombres de módulos, no necesariamente de
+			paquetes. Lo que puede hacer falta instalar o verificar son los componentes de usuario de Mesa y, si usas
+			aplicaciones que lo requieren, el controlador Vulkan correspondiente.
+		</p>
+
+		<table>
+			<thead>
+				<tr>
+					<th>Componente</th>
+					<th>Arch / Artix</th>
+					<th>Debian / Ubuntu</th>
+					<th>Fedora</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>OpenGL / Mesa</td>
+					<td><code>mesa</code></td>
+					<td><code>libgl1-mesa-dri</code></td>
+					<td><code>mesa-dri-drivers</code></td>
+				</tr>
+				<tr>
+					<td>Vulkan para Intel</td>
+					<td><code>vulkan-intel</code></td>
+					<td><code>mesa-vulkan-drivers</code></td>
+					<td><code>mesa-vulkan-drivers</code></td>
+				</tr>
+				<tr>
+					<td>Vulkan para AMD</td>
+					<td><code>vulkan-radeon</code></td>
+					<td><code>mesa-vulkan-drivers</code></td>
+					<td><code>mesa-vulkan-drivers</code></td>
+				</tr>
+			</tbody>
+		</table>
+
+		<p>
+			Los nombres de la tabla son ejemplos para esas familias y pueden variar según la versión y los repositorios
+			configurados. En Debian/Ubuntu, el paquete Vulkan incluye soporte para distintas GPU compatibles con Mesa;
+			en
+			Arch/Artix se selecciona el paquete Vulkan que corresponda a la GPU. Si tienes gráficos híbridos —por
+			ejemplo,
+			Intel integrada más AMD dedicada— podrías necesitar más de una implementación. No instales Vulkan si no lo
+			necesitas y el paquete ya está presente.
+		</p>
+
+		<p>
+			Si verificaste que falta un componente, estos son ejemplos de instalación. Mesa es la parte gráfica básica;
+			Vulkan es opcional y solo debes añadirlo si lo necesitas. No ejecutes todos los comandos a la vez:
+		</p>
+
+		<ul>
+			<li>
+				<b>Arch / Artix:</b> para OpenGL, <code>sudo pacman -S mesa</code>. Si tienes Intel y necesitas Vulkan,
+				usa <code>sudo pacman -S vulkan-intel</code>; para AMD, <code>sudo pacman -S vulkan-radeon</code>.
+			</li>
+			<li>
+				<b>Debian / Ubuntu:</b> para OpenGL, <code>sudo apt install libgl1-mesa-dri</code>. Si necesitas Vulkan,
+				instala <code>mesa-vulkan-drivers</code>, que contiene las implementaciones compatibles de Intel y AMD.
+			</li>
+			<li>
+				<b>Fedora:</b> para OpenGL, <code>sudo dnf install mesa-dri-drivers</code>. Si necesitas Vulkan,
+				instala <code>mesa-vulkan-drivers</code>, que da soporte a las GPU compatibles de Intel y AMD.
+			</li>
+		</ul>
+
+		<p>
+			En instalaciones de escritorio, algunos de estos paquetes ya vienen instalados o se agregan como
+			dependencias.
+			Revisa primero el estado del sistema y la documentación de tu versión; la tabla no sustituye las
+			instrucciones
+			oficiales de cada distribución.
+		</p>
+
+		<h3>Ejemplo real: AMD Radeon RX 580 en Artix / Arch</h3>
+
+		<p>
+			En mi equipo tengo una Radeon RX 580. En una instalación Artix/Arch, estos paquetes cubren funciones
+			distintas;
+			no son tres nombres para el mismo driver:
+		</p>
+
+		<ul>
+			<li><code>mesa</code>: componentes gráficos Mesa, incluido OpenGL.</li>
+			<li><code>vulkan-radeon</code>: soporte Vulkan de Mesa para la GPU AMD.</li>
+			<li><code>libva-mesa-driver</code>: implementación VA-API de Mesa para aceleración de video en aplicaciones
+				compatibles. Es opcional y no se necesita para iniciar el entorno gráfico.</li>
+		</ul>
+
+		<p>
+			El módulo del kernel que normalmente se usa con esta tarjeta es <code>amdgpu</code>; se comprueba con
+			<code>lspci -k</code> y suele venir con el kernel, no como uno de esos tres paquetes. El firmware es otra
+			pieza:
+			verifica si el paquete de firmware recomendado por tu distribución ya está instalado antes de agregar nada.
+		</p>
+
+		<p>
+			Si confirmaste que te faltan componentes y usas Artix/Arch, instala solo los que necesitas:
+			<code>mesa</code>
+			para la parte gráfica, <code>vulkan-radeon</code> si utilizarás Vulkan y <code>libva-mesa-driver</code> si
+			quieres VA-API en aplicaciones compatibles. No copies estos nombres en otra distribución. Para diagnosticar
+			VA-API existe <code>vainfo</code>, normalmente disponible en el paquete <code>libva-utils</code> en
+			Arch/Artix;
+			el nombre puede cambiar en otras distribuciones. Es una herramienta de verificación, no el driver.
+		</p>
+
+		<h3>Cómo identificar qué está instalado y qué falta</h3>
+
+		<ol>
+			<li>
+				Identifica el modelo de la GPU y revisa la línea <code>Kernel driver in use</code> en la salida de
+				<code>lspci -k</code>. Si aparece <code>i915</code>, <code>xe</code>, <code>amdgpu</code> o
+				<code>radeon</code>, el kernel ya está usando ese módulo.
+			</li>
+			<li>
+				Comprueba los paquetes instalados. En Arch/Artix puedes filtrar la lista con
+				<code>pacman -Q | grep -E '^(mesa|vulkan)'</code>; en Debian/Ubuntu, con
+				<code>dpkg -l | grep -E 'mesa|vulkan'</code>; y en Fedora, con
+				<code>rpm -qa | grep -E '^(mesa|vulkan)'</code>. Si no aparece un paquete, no significa automáticamente
+				que
+				falte el controlador del kernel: puede estar integrado en el kernel o tener otro nombre.
+			</li>
+			<li>
+				Si falta un componente, busca el nombre en los repositorios oficiales: por ejemplo,
+				<code>pacman -Ss vulkan</code>, <code>apt search mesa-vulkan</code> o
+				<code>dnf search mesa-vulkan</code>. Confirma que el paquete corresponde a tu GPU y consulta la
+				documentación de tu distribución antes de instalarlo.
+			</li>
+		</ol>
+
+		<p>
+			Para comprobar aceleración OpenGL, puedes usar <code>glxinfo -B</code> cuando ya tengas una sesión gráfica y
+			la herramienta de diagnóstico instalada. Revisa el nombre del renderizador: si muestra
+			<code>llvmpipe</code>, normalmente se está usando renderizado por software en vez de la GPU. Para Vulkan,
+			<code>vulkaninfo --summary</code> requiere las herramientas de Vulkan y que exista un controlador
+			compatible.
+			Estas herramientas sirven para verificar; no son drivers y no es necesario instalarlas en todos los equipos.
+		</p>
+
+		<p>
+			NVIDIA tiene varias opciones. <code>nouveau</code> es un controlador abierto; también existen módulos de
+			kernel
+			abiertos oficiales para algunas tarjetas compatibles. Esto no significa que toda la pila gráfica de NVIDIA
+			sea abierta: los componentes de usuario y el proceso de instalación dependen del controlador elegido. El
+			controlador propietario puede requerir habilitar repositorios adicionales y comprobar la compatibilidad con
+			el
+			kernel, DKMS y Secure Boot. Por esas diferencias, dedicaré una guía aparte a instalar NVIDIA en
+			distribuciones
+			concretas. Mientras tanto, sigue la documentación oficial de tu distribución y evita instalar paquetes al
+			azar.
+		</p>
+
+		<h3>Wi-Fi y otros dispositivos</h3>
+
+		<p>
+			Si el Wi-Fi, Bluetooth, audio u otro dispositivo no funciona, identifica primero el modelo con
+			<code>lspci -k</code> o <code>lsusb</code>. Después comprueba si falta firmware, si el kernel detectó el
+			dispositivo y si hace falta habilitar un servicio. Las soluciones dependen del chipset; dos computadoras que
+			parecen tener el mismo tipo de dispositivo pueden necesitar pasos diferentes.
+		</p>
+
+		<h3>Microcódigo del procesador</h3>
+
+		<p>
+			El microcódigo corrige o actualiza el comportamiento interno del procesador: no es el driver de la tarjeta
+			gráfica ni el firmware de la GPU. Algunas distribuciones lo ofrecen como paquetes separados para Intel y
+			AMD;
+			otras pueden instalarlo o configurarlo de otra forma. Comprueba las instrucciones de tu distribución y
+			verifica
+			si se requiere regenerar el initramfs o actualizar la configuración del gestor de arranque. No uses
+			instrucciones de GRUB si tu sistema utiliza otro gestor.
+		</p>
+
+		<h2>5. Audio, Bluetooth y otros componentes opcionales</h2>
+
+		<p>
+			No todos necesitan instalar estos componentes antes del escritorio: algunos entornos los incluyen o los
+			configuran automáticamente. Conviene comprobar qué ofrece tu instalación y agregar solo lo que necesites.
+		</p>
+
+		<ul>
+			<li><b>Audio:</b> <a href="../../tutos/linux/config_and_install_pipewire.html">PipeWire</a> y PulseAudio
+				son soluciones habituales. La elección y los paquetes dependen de la
+				distribución y del entorno que planeas instalar.</li>
+			<li><b>Bluetooth:</b> si vas a usar dispositivos Bluetooth, revisa que el hardware esté detectado y sigue la
+				documentación de tu distribución para instalar y habilitar el servicio correspondiente.</li>
+			<li><b>Impresión:</b> instala y configura un sistema de impresión solo si tienes una impresora que quieras
+				usar.</li>
+			<li><b>Portátiles:</b> revisa las recomendaciones de energía y suspensión de tu distribución; algunas
+				herramientas pueden ser incompatibles entre sí.</li>
+		</ul>
+
+		<h2>6. Lista de comprobación antes del entorno gráfico</h2>
+
+		<p>Antes de continuar con la instalación de un escritorio, comprueba lo siguiente:</p>
+
+		<ul>
+			<li>El sistema actualizado terminó de arrancar correctamente.</li>
+			<li>Tu usuario puede realizar tareas administrativas.</li>
+			<li>La conexión de red funciona y puedes acceder a los repositorios.</li>
+			<li>Identificaste la tarjeta gráfica y los dispositivos importantes.</li>
+			<li>Los servicios que necesita tu instalación están habilitados con el sistema de inicio correcto.</li>
+			<li>Revisaste si tu procesador requiere microcódigo y si tu hardware necesita firmware adicional.</li>
+		</ul>
+
+		<p>
+			Una vez completados estos pasos, puedes continuar con la guía del entorno gráfico que quieras instalar. Los
+			paquetes de video, audio, sesión y servicios pueden variar según elijas GNOME, KDE Plasma, XFCE, un gestor
+			de
+			ventanas u otra opción; no es necesario instalar todas esas piezas por adelantado.
+		</p>
+
+		<div class="post-nav" id="post-nav"></div>
+
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>

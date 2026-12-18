@@ -46,6 +46,7 @@ export const SITE = {
 				categories:
 					[
 						{ slug: "android", title: "Android" },
+						{ slug: "linux", title: "Linux" },
 					]
 			},
 		],
@@ -56,7 +57,7 @@ export const POSTS =
 	[
 		{
 			section: "tutos", category: "linux", slug: "install_artix_linux_base_runit",
-			title: "Instalar y configurar Artix linux base con runit", description: "Como instalar Artix linux con el sistema de inicio runit",
+			title: "Instalar Artix linux base con runit", description: "Como instalar Artix linux con el sistema de inicio runit",
 			date: "2026-12-07", tags: ["linux", "terminal", "runit"]
 		},
 
@@ -82,6 +83,18 @@ export const POSTS =
 			section: "tutos", category: "linux", slug: "zsh_and_oh_my_zsh_with_plugins",
 			title: "zsh y oh my zsh con plugins", description: "Instalar y personalizar zsh.",
 			date: "2026-12-17", tags: ["terminal", "linux"]
+		},
+
+		{
+			section: "tutos", category: "linux", slug: "install_niri",
+			title: "Instalar gestor de ventanas niri", description: "Instalar, configurar y personalizar.",
+			date: "2026-12-18", tags: ["terminal", "linux"]
+		},
+
+		{
+			section: "guias", category: "linux", slug: "preparing_linux_for_graphical",
+			title: "Preparar una distro Linux para un entorno gráfico", description: "Preparar una instalación base y revisar drivers antes de instalar un entorno gráfico.",
+			date: "2026-12-18", tags: ["terminal", "linux", "hardware"]
 		},
 
 	];

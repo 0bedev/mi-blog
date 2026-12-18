@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Guías de Linux · 0bedev</title>
+	<meta name="description"
+		content="Guías de GNU/Linux para preparar, configurar y entender distintas distribuciones y componentes del sistema.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="guias" data-category="linux">
+	<div id="site-header"></div>
+	<main class="container">
+
+		<div class="page-head">
+			<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+			<h1 id="page-title"></h1>
+			<p id="page-desc"></p>
+		</div>
+
+		<p class="hero-text">
+			En esta sección encontrarás guías para preparar, configurar y utilizar GNU/Linux. Los ejemplos pueden variar
+			según la distribución, el sistema de inicio y el hardware, así que revisa el alcance de cada guía y consulta
+			la documentación oficial cuando un paso no coincida con tu sistema cf.
+		</p>
+
+		<div class="cards-grid content-section" id="post-list"></div>
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>
