@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>cfdisk · 0bedev</title>
+
+	<meta name="description" content="Documentación, tutoriales, guías y proyectos.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="documentacion" data-category="linux" data-post="cfdisk">
+	<div id="site-header"></div>
+
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+
+		<h1>Como usar la herramienta cfdisk</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			<code>cfdisk</code> es una herramienta interactiva para crear, modificar y eliminar particiones desde
+			la terminal. Una partición es una sección de un disco que el sistema puede usar para guardar datos,
+			para alojar una memoria de intercambio o para instalar un sistema operativo.
+		</p>
+
+		<p>
+			Al trabajar con <code>cfdisk</code> conviene tener claro que se le indica el disco completo y no una
+			partición. Por ejemplo, <code>/dev/nvme0n1</code> representa un disco NVMe completo, mientras que
+			<code>/dev/nvme0n1p1</code> representa su primera partición. En un disco SATA o SSD, el disco puede
+			llamarse <code>/dev/sda</code> y sus particiones serán <code>/dev/sda1</code>, <code>/dev/sda2</code>, etc.
+		</p>
+
+		<h2>Antes de comenzar</h2>
+
+		<p>
+			Para abrir <code>cfdisk</code> se necesitan permisos de administrador. Primero identifica los discos
+			conectados a la computadora:
+		</p>
+
+		<pre><code class="language-bash">lsblk</code></pre>
+
+		<p>
+			Este comando muestra los discos, sus tamaños y las particiones que ya contienen. Comprueba también
+			que no confundes el disco en el que está instalado el sistema con el disco que vas a modificar.
+		</p>
+
+		<p>
+			Si el disco contiene datos importantes, haz una copia de seguridad antes de continuar. Crear,
+			eliminar o modificar particiones puede hacer que los datos dejen de estar disponibles.
+		</p>
+
+		<h2>Abrir cfdisk</h2>
+
+		<p>
+			Cuando ya hayas identificado el disco completo, ejecútalo con <code>sudo</code>:
+		</p>
+
+		<pre><code class="language-bash">sudo cfdisk /dev/nvme0n1</code></pre>
+
+		<p>
+			Desglosando el comando:
+		</p>
+
+		<ul>
+			<li><code>sudo</code>: ejecuta el programa con permisos administrativos.</li>
+			<li><code>cfdisk</code>: abre la herramienta interactiva de particiones.</li>
+			<li><code>/dev/nvme0n1</code>: indica el disco completo que vas a modificar.</li>
+		</ul>
+
+		<p>
+			En este ejemplo se usa un NVMe, pero puedes reemplazarlo por el nombre mostrado por
+			<code>lsblk</code>, como <code>/dev/sda</code>.
+		</p>
+
+		<h3>Iniciar un disco vacío</h3>
+
+		<p>
+			La opción <code>-z</code> abre <code>cfdisk</code> como si el disco no tuviera una tabla de particiones
+			existente:
+		</p>
+
+		<pre><code class="language-bash">sudo cfdisk -z /dev/nvme0n1</code></pre>
+
+		<p>
+			No es necesario usar <code>-z</code> para modificar un disco ya conectado; también puedes abrir
+			<code>cfdisk</code> sin esta opción y conservar o modificar las particiones existentes.
+			Usa <code>-z</code> únicamente cuando quieras borrar toda la estructura actual y tengas claro que
+			perderás la información de esas particiones.
+		</p>
+
+		<h2>Seleccionar la tabla de particiones</h2>
+
+		<p>
+			Si el disco está vacío o no tiene una tabla reconocida, <code>cfdisk</code> preguntará qué tipo de
+			tabla desea crear. Para equipos modernos con arranque UEFI, la opción habitual es <code>gpt</code>:
+		</p>
+
+		<ul>
+			<li>Selecciona <code>gpt</code> con las teclas de dirección.</li>
+			<li>Presiona <code>Enter</code> para confirmar.</li>
+		</ul>
+
+		<p>
+			Desglosando las dos opciones principales:
+		</p>
+
+		<ul>
+			<li><code>gpt</code>: tabla moderna, admite muchos discos y particiones grandes y es adecuada para sistemas
+				UEFI.</li>
+			<li><code>dos</code>: tabla antigua, también llamada MBR, usada principalmente en equipos o
+				configuraciones antiguas.</li>
+		</ul>
+
+		<h2>Controles de cfdisk</h2>
+
+		<p>
+			<code>cfdisk</code> tiene una interfaz de texto. Puedes recorrerla con las teclas de dirección,
+			seleccionar una opción con <code>Enter</code> y moverte hacia los botones inferiores también con las
+			flechas o la tecla <code>Tab</code>.
+		</p>
+
+		<p>
+			Los controles principales son:
+		</p>
+
+		<ul>
+			<li><code>New</code>: crea una partición dentro de un espacio libre.</li>
+			<li><code>Delete</code>: elimina la partición seleccionada y deja su espacio libre.</li>
+			<li><code>Resize</code>: cambia el tamaño de una partición si existe espacio disponible.</li>
+			<li><code>Type</code>: indica para qué se utilizará la partición.</li>
+			<li><code>Write</code>: escribe la tabla de particiones en el disco.</li>
+			<li><code>Quit</code>: sale de <code>cfdisk</code> sin abrir la acción de escritura.</li>
+		</ul>
+
+		<p>
+			Es importante distinguir que navegar por <code>cfdisk</code> no significa que ya hayas cambiado el
+			disco. Los cambios aparecen en la vista previa hasta que seleccionas <code>Write</code> y confirmas
+			la operación.
+		</p>
+
+		<h2>Crear una partición</h2>
+
+		<p>
+			Primero selecciona una línea donde aparezca <code>Free space</code>, también llamado espacio libre.
+			Después selecciona <code>New</code> y responde a los datos que pide la herramienta:
+		</p>
+
+		<ol>
+			<li>Define el tamaño de la partición.</li>
+			<li>Elige si ocupará parte o todo el espacio libre disponible, según la opción que muestre el programa.</li>
+			<li>Usa <code>Type</code> para asignar su función.</li>
+		</ol>
+
+		<p>
+			Los tamaños pueden escribirse, por ejemplo, como <code>1G</code> para 1 gigabyte o
+			<code>100G</code> para 100 gigabytes. Si quieres que una partición ocupe todo el espacio restante,
+			puedes presionar <code>Enter</code> cuando <code>cfdisk</code> pregunte el tamaño.
+		</p>
+
+		<h3>Tipos de partición más usados</h3>
+
+		<ul>
+			<li><code>EFI System</code>: contiene los archivos necesarios para que la BIOS UEFI arranque el sistema.
+			</li>
+			<li><code>Linux swap</code>: se usa como memoria de intercambio, conocida como swap.</li>
+			<li><code>Linux filesystem</code>: partición normal para guardar un sistema Linux o datos.</li>
+		</ul>
+
+		<p>
+			El tipo no formatea la partición. Indica la función que debe tener, pero después debes aplicar un
+			sistema de archivos con herramientas como <code>mkfs</code> o <code>mkswap</code>.
+		</p>
+
+		<h2>Eliminar o modificar una partición</h2>
+
+		<p>
+			Para eliminar una partición, selecciónala con las teclas de dirección y elige <code>Delete</code>. La
+			eliminación solo vuelve disponible su espacio; no ejecuta el borrado seguro de los datos. Sin embargo,
+			el acceso a esos datos puede desaparecer cuando se escriben los cambios y se crea otra partición o
+			sistema de archivos.
+		</p>
+
+		<p>
+			Para cambiar el tamaño, selecciona la partición y elige <code>Resize</code>. La herramienta preguntará
+			también el nuevo tamaño. Reducir o mover particiones puede tardar y puede afectar los datos, por lo que
+			debes contar con una copia de seguridad antes de hacerlo.
+		</p>
+
+		<p>
+			No todos los sistemas de archivos pueden cambiar de tamaño desde <code>cfdisk</code>. La tabla de
+			particiones puede cambiar, pero el sistema de archivos que hay dentro tendrá que ajustarse por separado
+			con herramientas específicas.
+		</p>
+
+		<h2>Guardar los cambios</h2>
+
+		<p>
+			Antes de guardar debes revisar todas las líneas y comprobar los nombres, tamaños y tipos de partición.
+			Después selecciona <code>Write</code> y escribe <code>yes</code> cuando <code>cfdisk</code> lo solicite:
+		</p>
+		<code>Are you sure you want to write the partition table to disk?</code>
+		<br>
+		<br>
+		<pre><code class="language-bash">yes</code></pre>
+
+		<p>
+			<code>Write</code> aplica la tabla en el disco. Este es el paso que debes considerar definitivo. Después
+			selecciona <code>Quit</code> para salir de la herramienta.
+		</p>
+
+		<h2>Ejemplo de particionado para Artix Linux</h2>
+
+		<p>
+			En la instalación de Artix con UEFI y <code>/home</code> separado se puede crear la siguiente distribución
+			en un disco NVMe:
+		</p>
+
+		<table>
+			<tr>
+				<th>Partición</th>
+				<th>Tamaño</th>
+				<th>Tipo</th>
+				<th>Punto de montaje</th>
+			</tr>
+			<tr>
+				<td><code>/dev/nvme0n1p1</code></td>
+				<td>1 G</td>
+				<td><code>EFI System</code></td>
+				<td><code>/boot/efi</code></td>
+			</tr>
+			<tr>
+				<td><code>/dev/nvme0n1p2</code></td>
+				<td>8 G</td>
+				<td><code>Linux swap</code></td>
+				<td><code>swap</code></td>
+			</tr>
+			<tr>
+				<td><code>/dev/nvme0n1p3</code></td>
+				<td>100 G</td>
+				<td><code>Linux filesystem</code></td>
+				<td><code>/</code></td>
+			</tr>
+			<tr>
+				<td><code>/dev/nvme0n1p4</code></td>
+				<td>Espacio restante</td>
+				<td><code>Linux filesystem</code></td>
+				<td><code>/home</code></td>
+			</tr>
+		</table>
+
+		<p>
+			Para obtener esa distribución se abriría el disco así:
+		</p>
+
+		<pre><code class="language-bash">sudo cfdisk -z /dev/nvme0n1</code></pre>
+
+		<ul>
+			<li>Selecciona <code>gpt</code> como tabla de particiones.</li>
+			<li>Crea una partición de 1 G y usa el tipo <code>EFI System</code>.</li>
+			<li>Crea una partición de 8 G y usa el tipo <code>Linux swap</code>.</li>
+			<li>Crea una partición de 100 G y usa el tipo <code>Linux filesystem</code>.</li>
+			<li>Crea una última partición para usar el espacio restante y usa <code>Linux filesystem</code>.</li>
+			<li>Revisa la tabla, selecciona <code>Write</code>, escribe <code>yes</code> y sale con <code>Quit</code>.
+			</li>
+		</ul>
+
+		<h2>Comprobar y preparar las particiones</h2>
+
+		<p>
+			Después de salir, verifica los nombres y la distribución creada:
+		</p>
+
+		<pre><code class="language-bash">lsblk /dev/nvme0n1</code></pre>
+
+		<p>
+			Para este ejemplo, las particiones pueden prepararse con:
+		</p>
+
+		<pre><code class="language-bash">mkfs.fat -F32 /dev/nvme0n1p1
+mkswap /dev/nvme0n1p2
+mkfs.ext4 /dev/nvme0n1p3
+mkfs.ext4 /dev/nvme0n1p4</code></pre>
+
+		<p>
+			Desglosando los comandos:
+		</p>
+
+		<ul>
+			<li><code>mkfs.fat -F32</code>: crea un sistema de archivos FAT32 en la partición EFI.</li>
+			<li><code>mkswap</code>: prepara la partición como memoria de intercambio.</li>
+			<li><code>mkfs.ext4</code>: crea un sistema de archivos ext4 en las particiones raíz y <code>/home</code>.
+			</li>
+		</ul>
+
+		<p>
+			El formateo crea o reemplaza el sistema de archivos dentro de una partición y puede borrar los datos
+			que contenga. Comprueba otra vez los nombres antes de ejecutarlo.
+		</p>
+
+		<p>
+			Ahora que sabes esto puedes continuar con
+			<a href="../../tutos/linux/install_artix_linux_base_runit.html">la instalación de Artix Linux base con
+				runit</a> si es que vienes de ese articulo lol.
+		</p>
+
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>

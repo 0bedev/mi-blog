@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>0bedev</title>
+	<meta name="description" content="Documentación, tutoriales, guías y proyectos.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="documentacion" data-category=linux>
+	<div id="site-header"></div>
+	<main class="container">
+
+		<div class="page-head">
+			<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+			<h1 id="page-title"></h1>
+			<p id="page-desc"></p>
+		</div>
+
+		<h1>Documentación de GNU/Linux</h1>
+
+		<p class="hero-text">
+			Aqui encontraras docuemnatcion de herramientas de linux comandos, etc.
+			<br>
+			No tan completa pero dejare las fuentes de su documentacion oficial. solamente estaran aqui las cosas que e
+			usado y comandos o herramientas que me parezcan utiles y haya utilizado.
+		</p>
+
+
+		<div class="cards-grid content-section" id="post-list"></div>
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>

@@ -269,22 +269,6 @@
     height: auto
 }
 
-.article figure {
-    margin: 1.5rem 0
-}
-
-.article figcaption {
-    margin-top: .5rem;
-    font-size: .9rem;
-    color: var(--muted);
-    text-align: center
-}
-
-.article img {
-    display: block;
-    margin-inline: auto;
-    height: auto
-}
 
 
 /* Cursor de lupa en las imágenes del artículo */

@@ -22,6 +22,7 @@ export const SITE = {
 				description: "Notas y documentación técnica.",
 				categories:
 					[
+						{ slug: "linux", title: "Linux" },
 					]
 
 			},
@@ -60,7 +61,7 @@ export const POSTS =
 		},
 
 		{
-			section: "tutos", category: "linux", slug: "config_&_install_pipewire",
+			section: "tutos", category: "linux", slug: "config_and_install_pipewire",
 			title: "Instalar y configurar Pipewire", description: "Como hacerlo funcionar",
 			date: "2026-12-07", tags: ["linux", "terminal"]
 		},
@@ -69,6 +70,12 @@ export const POSTS =
 			section: "guias", category: "android", slug: "android-studio",
 			title: "Android Studio New Project", description: "Entender la estructura de un proyecto.",
 			date: "2026-10-31", tags: ["poo", "programacion", "android"]
+		},
+
+		{
+			section: "documentacion", category: "linux", slug: "cfdisk",
+			title: "cfdisk", description: "Documentacion de la herramienta cfdisk",
+			date: "2026-12-17", tags: ["terminal", "linux"]
 		},
 
 	];

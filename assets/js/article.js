@@ -5,11 +5,15 @@ export function initArticle() {
 	var section = document.body.getAttribute("data-section");
 	var category = document.body.getAttribute("data-category");
 
-	if (!slug) { return; }
+	if (!slug) {
+		return;
+	}
 
 	var post = null;
+
 	for (var i = 0; i < POSTS.length; i++) {
 		var p = POSTS[i];
+
 		if (p.slug === slug && p.section === section && p.category === category) {
 			post = p;
 			break;
