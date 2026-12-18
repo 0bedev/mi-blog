@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>Instalar Zsh y Oh My Zsh con plugins · 0bedev</title>
+
+	<meta name="description"
+		content="Instala Zsh en Linux, configúralo como shell predeterminada y añade Oh My Zsh con plugins útiles.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="tutos" data-category="linux" data-post="zsh_and_oh_my_zsh_with_plugins">
+	<div id="site-header"></div>
+
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+
+		<h1>Instalar Zsh, Oh My Zsh y plugins</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			En este post explico como instalar mi shell favorita <code>zsh</code>, como configurarla y personalizarla
+			con <code>Oh My Zsh</code> junto con dos plugins muy utiles: autosuggestions y syntax highlighting. Los
+			comandos de instalación de paquetes de este ejemplo son para Artix y Arch Linux; en otras distribuciones se
+			usa el gestor de paquetes correspondiente.
+		</p>
+
+		<h2>Instalar Zsh y las herramientas necesarias</h2>
+
+		<p>
+			Primero instalamos <code>zsh</code>, <code>curl</code> y <code>git</code>. Zsh es la shell que vamos a
+			usar; curl descargará el instalador de Oh My Zsh y Git nos permitirá descargar los plugins:
+		</p>
+
+		<pre><code class="language-bash">sudo pacman -S zsh curl git</code></pre>
+
+		<h2>Cambiar la shell predeterminada</h2>
+
+		<p>
+			Una vez instalado Zsh, cambiamos la shell predeterminada de nuestro usuario. Así se iniciará Zsh cada
+			vez que abramos una terminal:
+		</p>
+
+		<pre><code class="language-bash">chsh -s "$(which zsh)"</code></pre>
+
+		<p>
+			Desglosando el comando:
+		</p>
+
+		<ul>
+			<li><code>chsh</code>: cambia la shell asociada a nuestra cuenta.</li>
+			<li><code>-s</code>: indica que vamos a establecer una nueva shell.</li>
+			<li><code>$(which zsh)</code>: obtiene la ruta donde está instalado Zsh, normalmente <code>/bin/zsh</code> o
+				<code>/usr/bin/zsh</code>.
+			</li>
+		</ul>
+
+		<p>
+			Es posible que el sistema solicite la contraseña del usuario. Cuando el cambio termine, cierra la
+			terminal y abre una nueva para iniciar Zsh.
+		</p>
+
+		<h2>Configurar el primer inicio de Zsh</h2>
+
+		<p>
+			La primera vez que iniciamos Zsh puede aparecer un menú para crear una configuración inicial. En este
+			caso seleccionamos la opción <code>0</code> y presionamos <code>Enter</code> para comenzar con una
+			configuración vacía. Después podremos personalizarla desde el archivo <code>~/.zshrc</code>.
+		</p>
+
+		<h2>Instalar Oh My Zsh</h2>
+
+		<p>
+			<code>Oh My Zsh</code> es un framework que facilita la configuración de Zsh y permite organizar temas
+			y plugins. Ejecutamos su instalador con:
+		</p>
+
+		<pre><code class="language-bash">sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"</code></pre>
+
+		<p>
+			Desglosando el comando:
+		</p>
+
+		<ul>
+			<li><code>curl -fsSL URL</code>: descarga el instalador desde la dirección indicada.</li>
+			<li><code>sh -c</code>: ejecuta con la shell <code>sh</code> el contenido descargado.</li>
+		</ul>
+
+		<p>
+			El instalador configura Oh My Zsh en el directorio del usuario y normalmente modifica
+			<code>~/.zshrc</code>. Como cualquier instalador descargado de Internet, conviene ejecutar únicamente
+			el que proviene del proyecto oficial.
+		</p>
+
+		<h2>Instalar los plugins</h2>
+
+		<h3>Autosuggestions</h3>
+
+		<p>
+			Este plugin sugiere comandos mientras escribimos, usando como referencia el historial de la terminal.
+			Para descargarlo dentro de la carpeta de plugins de Oh My Zsh ejecutamos:
+		</p>
+
+		<pre><code class="language-bash">git clone https://github.com/zsh-users/zsh-autosuggestions \
+  ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions</code></pre>
+
+		<h3>Syntax highlighting</h3>
+
+		<p>
+			Este plugin añade colores a los comandos mientras los escribimos. Por ejemplo, ayuda a distinguir
+			comandos reconocidos y errores de escritura antes de ejecutarlos. Lo descargamos con:
+		</p>
+
+		<pre><code class="language-bash">git clone https://github.com/zsh-users/zsh-syntax-highlighting \
+  ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting</code></pre>
+
+		<h2>Activar los plugins</h2>
+
+		<p>
+			Los plugins ya están descargados, pero todavía debemos indicarle a Oh My Zsh que los cargue. Abrimos
+			el archivo de configuración con el editor que tengamos instalado. En este ejemplo usamos Neovim:
+		</p>
+
+		<pre><code class="language-bash">nvim ~/.zshrc</code></pre>
+
+		<p>
+			Buscamos la línea que habilita el plugin de Git:
+		</p>
+
+		<pre><code class="language-bash">plugins=(git)</code></pre>
+
+		<p>
+			Y la reemplazamos por:
+		</p>
+
+		<pre><code class="language-bash">plugins=(git zsh-autosuggestions zsh-syntax-highlighting)</code></pre>
+
+		<p>
+			Guarda el archivo y sal del editor.
+			<br>
+			<br>
+			<em>Nota: el plugin <code>zsh-syntax-highlighting</code> se deja
+				al final de la lista para que se cargue después de los demás.</em>
+		</p>
+
+		<h2>Aplicar y comprobar los cambios</h2>
+
+		<p>
+			Para aplicar la configuración sin cerrar la terminal, vuelve a cargar <code>~/.zshrc</code>:
+		</p>
+
+		<pre><code class="language-bash">source ~/.zshrc</code></pre>
+
+		<p>
+			También puedes cerrar la terminal y abrir una nueva. Al escribir un comando deberías ver las
+			sugerencias del historial y los colores de syntax highlighting.
+		</p>
+
+		<p>
+			Si Zsh no inicia después de usar <code>chsh</code>, comprueba la ruta con <code>which zsh</code> y
+			asegúrate de que esa ruta esté permitida como shell de inicio de sesión en tu distribución.
+		</p>
+
+
+		<div class="post-nav" id="post-nav"></div>
+
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>

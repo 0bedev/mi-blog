@@ -78,6 +78,12 @@ export const POSTS =
 			date: "2026-12-17", tags: ["terminal", "linux"]
 		},
 
+		{
+			section: "tutos", category: "linux", slug: "zsh_and_oh_my_zsh_with_plugins",
+			title: "zsh y oh my zsh con plugins", description: "Instalar y personalizar zsh.",
+			date: "2026-12-17", tags: ["terminal", "linux"]
+		},
+
 	];
 
 
