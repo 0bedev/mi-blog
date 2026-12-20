@@ -146,8 +146,8 @@ lsusb</code></pre>
 			</li>
 			<li>
 				<b>Runit:</b> la ubicación del directorio de servicios activos depende de la distribución y de cómo fue
-				configurada la instalación. En Artix, revisa el método usado en la
-				<a href="../../tutos/linux/install_artix_linux_base_runit.html">guía de instalación de Artix con
+				configurada la instalación. En Artix, revisa el método usado en el
+				<a href="../../tutos/linux/install_artix_linux_base_runit.html">tutorial de instalación de Artix con
 					Runit</a>
 				y confirma que el servicio aparece activo después de reiniciar.
 			</li>
@@ -422,7 +422,226 @@ lsusb</code></pre>
 			instrucciones de GRUB si tu sistema utiliza otro gestor.
 		</p>
 
-		<h2>5. Audio, Bluetooth y otros componentes opcionales</h2>
+		<h2>5. Preparación para Wayland y entornos gráficos</h2>
+
+		<p>
+			Wayland es un protocolo gráfico que usan compositores y entornos de escritorio. Niri e Hyprland son ejemplos
+			de
+			compositores; KDE Plasma y GNOME son entornos más completos, mientras que XFCE tradicionalmente usa X11 y su
+			soporte de Wayland depende de la versión. Cada opción puede requerir componentes distintos. En general,
+			necesitarás controladores gráficos, una sesión de usuario
+			activa y los servicios que use el escritorio elegido.
+		</p>
+
+		<h3>D-Bus y XDG_RUNTIME_DIR</h3>
+
+		<p>
+			D-Bus es un bus de comunicación que permite a las aplicaciones de la sesión intercambiar solicitudes. Por
+			separado, <code>XDG_RUNTIME_DIR</code> apunta al directorio temporal privado del usuario, normalmente
+			<code>/run/user/$UID</code>. Un componente de gestión de sesiones —como systemd-logind, elogind o turnstile,
+			según la distribución— suele preparar este directorio y otros datos de la sesión; D-Bus debe estar
+			disponible
+			para el usuario.
+		</p>
+
+		<pre><code class="language-bash">echo $XDG_RUNTIME_DIR
+printf 'UID: %s\n' "$UID"
+ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
+
+		<p>
+			En una sesión iniciada correctamente, <code>XDG_RUNTIME_DIR</code> debe contener tu UID y apuntar a un
+			directorio
+			propietario del usuario con permisos restringidos. Si está vacío, no asumas que Wayland está instalado pero
+			mal configurado: primero revisa cómo inicia el sistema las sesiones y qué gestor de sesiones está activo.
+		</p>
+
+		<h3>Elogind, permisos y D-Bus</h3>
+
+		<p>
+			En sistemas sin systemd, <code>elogind</code> puede proporcionar el registro de sesiones y permisos sobre la
+			pantalla, audio, entrada y otros dispositivos. Los paquetes exactos varían; en Artix existe el paquete
+			<code>elogind-runit</code> como adaptación de elogind para runit. En distribuciones con systemd suele estar
+			integrado o disponible como parte del sistema de inicio.
+		</p>
+
+		<p>
+			No instales elogind si tu distribución ya usa otro gestor de sesión compatible o si systemd ya proporciona
+			esas funciones. Más de una implementación puede duplicar servicios o crear comportamientos inesperados.
+			Después de instalar el gestor correspondiente, confirma que tu sesión lo usa y reinicia antes de iniciar el
+			entorno gráfico o compositor que elegiste.
+		</p>
+
+		<h3>XDG Desktop Portals</h3>
+
+		<p>
+			Un XDG Desktop Portal es una interfaz común entre una aplicación y el entorno gráfico. Por ejemplo, cuando
+			un
+			navegador pide compartir una ventana, no necesita controlar toda la pantalla por su cuenta: solicita esa
+			acción
+			al servicio de portales y el compositor puede mostrar una selección o pedir permiso. Lo mismo ocurre con
+			funciones como elegir un archivo, acceder a credenciales guardadas o consultar algunos ajustes del
+			escritorio.
+		</p>
+
+		<p>
+			La ruta simplificada es: <b>aplicación → <code>xdg-desktop-portal</code> → implementación del portal →
+				compositor o servicio de sesión</b>. El primer paquete ofrece la interfaz común; las implementaciones
+			añaden
+			funciones concretas. Por eso instalar solo el portal base no siempre proporciona captura de pantalla o un
+			selector de archivos funcional. Flatpak y otras aplicaciones aisladas pueden depender de estos portales
+			incluso
+			cuando la sesión gráfica usa X11; en Wayland son especialmente importantes para funciones como compartir
+			pantalla.
+		</p>
+
+		<table>
+			<thead>
+				<tr>
+					<th>Componente</th>
+					<th>Para qué sirve</th>
+					<th>Cuándo lo necesitas</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>xdg-desktop-portal</code></td>
+					<td>Servicio principal que recibe solicitudes de las aplicaciones y las deriva a una implementación.
+					</td>
+					<td>Es la base común; normalmente se instala junto con el escritorio o compositor.</td>
+				</tr>
+				<tr>
+					<td><code>xdg-desktop-portal-gtk</code></td>
+					<td>Proporciona funciones comunes, como diálogos para abrir o guardar archivos, y puede actuar como
+						alternativa.</td>
+					<td>Se usa con entornos ligeros como XFCE o con compositores sin un backend completo propio.</td>
+				</tr>
+				<tr>
+					<td><code>xdg-desktop-portal-gnome</code></td>
+					<td>Backend de GNOME; Niri también lo usa para compartir pantalla según su documentación.</td>
+					<td>GNOME y algunas configuraciones de Niri. En Niri, normalmente se combina con el portal GTK.</td>
+				</tr>
+				<tr>
+					<td><code>xdg-desktop-portal-kde</code></td>
+					<td>Backend que integra las solicitudes con KDE Plasma.</td>
+					<td>Instálalo si usas Plasma; normalmente viene recomendado por sus paquetes de escritorio.</td>
+				</tr>
+				<tr>
+					<td><code>xdg-desktop-portal-hyprland</code></td>
+					<td>Backend específico de Hyprland, con funciones como captura de pantalla.</td>
+					<td>Para Hyprland. No incluye selector de archivos, por lo que suele combinarse con el portal GTK.
+					</td>
+				</tr>
+				<tr>
+					<td><code>xdg-desktop-portal-wlr</code></td>
+					<td>Backend para compositores basados en wlroots, por ejemplo Sway.</td>
+					<td>No es un backend universal de Wayland; usa el recomendado por tu compositor.</td>
+				</tr>
+				<tr>
+					<td><code>xdg-desktop-portal-xapp</code></td>
+					<td>Backend del proyecto XApp, usado en algunos entornos como Cinnamon, MATE y XFCE.</td>
+					<td>Úsalo si está disponible y recomendado por tu distribución; GTK puede ser una alternativa.</td>
+				</tr>
+				<tr>
+					<td><code>oo7-portal</code> o <code>gnome-keyring</code></td>
+					<td>Implementan el portal de secretos para que ciertas aplicaciones guarden u obtengan credenciales.
+					</td>
+					<td>Opcional; instálalo si las aplicaciones que utilizas lo requieren.</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<p>
+			Para compartir pantalla en Wayland, el recorrido habitual es: la aplicación pide el portal
+			<code>ScreenCast</code>, el backend muestra las fuentes disponibles y pide autorización, y PipeWire
+			transporta
+			el flujo seleccionado. Por eso se necesitan tanto un backend compatible con el compositor como una sesión
+			funcional de D-Bus y PipeWire. El portal no reemplaza a PipeWire ni captura la pantalla por sí mismo.
+		</p>
+
+		<p>
+			El sistema usa una configuración de portales para decidir qué implementación atiende cada función. El
+			archivo
+			<code>portals.conf</code> puede definir una opción predeterminada y asignar backends diferentes a funciones
+			como <code>FileChooser</code> o <code>ScreenCast</code>. Muchos escritorios y compositores instalan su
+			propia
+			configuración; comprueba que corresponda a tu versión y evita copiar archivos de otra distribución a ciegas.
+		</p>
+
+		<p>
+			Por ejemplo, una configuración puede usar GTK para los diálogos de archivos y un backend del compositor para
+			compartir pantalla. Algunos backends basados en GNOME pueden usar Nautilus como selector de archivos,
+			mientras
+			que el backend de Hyprland no incluye uno propio. Si usas otro gestor de archivos, revisa la documentación
+			de
+			tu entorno y selecciona una implementación de <code>FileChooser</code> compatible.
+		</p>
+
+		<p>
+			No instales todos los backends disponibles: más de uno puede ofrecer la misma interfaz y competir por
+			atender
+			la solicitud. Instala el que recomienda tu escritorio/compositor y los complementarios que hagan falta. Por
+			ejemplo, <code>xdg-desktop-portal-wlr</code> está pensado para compositores basados en wlroots; no es una
+			opción
+			universal para Wayland, y Hyprland y Niri tienen recomendaciones propias. Los nombres de paquetes, la
+			configuración y la activación del servicio pueden variar por distribución y sistema de inicio.
+		</p>
+
+		<h4>Señales de que falta o está mal configurado un portal</h4>
+
+		<ul>
+			<li>Una aplicación no muestra el diálogo para elegir archivo.</li>
+			<li>El navegador o una aplicación de videollamadas no ofrece compartir pantalla o muestra una lista vacía.
+			</li>
+			<li>Una aplicación Flatpak no puede abrir una función que sí funciona en una aplicación instalada de forma
+				nativa.</li>
+			<li>Una aplicación no puede guardar o consultar credenciales que deberían ir al almacén de secretos.</li>
+		</ul>
+
+		<p>
+			Ante esos síntomas, comprueba que la sesión tenga D-Bus y <code>XDG_RUNTIME_DIR</code>, que el portal base y
+			el backend adecuado estén instalados, y que la configuración seleccione ese backend. Para compartir
+			pantalla,
+			comprueba además PipeWire y que el escritorio o compositor se haya iniciado como una sesión gráfica. No
+			intentes arreglar un portal instalando varios backends al azar: pueden competir por la misma función.
+		</p>
+
+		<h3>Comprobaciones antes de iniciar el entorno o compositor</h3>
+
+		<ul>
+			<li>El controlador gráfico está activo; con AMD o Intel, comprueba <code>Kernel driver in use</code> en
+				<code>lspci -k</code>.
+			</li>
+			<li>La sesión tiene D-Bus y <code>XDG_RUNTIME_DIR</code> apunta a tu usuario.</li>
+			<li>Tienes acceso a la GPU y a los dispositivos de entrada sin ejecutar el entorno como root.</li>
+			<li>El gestor de inicio de sesión o el método de inicio manual corresponde a tu escritorio/compositor y
+				distribución.</li>
+			<li>Los portales instalados corresponden a las funciones que necesitas y a tu entorno gráfico.</li>
+		</ul>
+
+		<p>
+			Un entorno completo como KDE Plasma o GNOME suele integrar muchas herramientas y servicios. En un compositor
+			minimalista como Niri o Hyprland, quizá debas elegir por separado una barra, terminal, lanzador,
+			notificaciones
+			y portales. XFCE puede tener requisitos distintos según la versión y si usa X11 o Wayland. No hace falta
+			instalar todos esos componentes antes de elegir qué entorno utilizar.
+		</p>
+
+		<p>
+			Para una instalación concreta, sigue la guía de ese entorno/compositor y las instrucciones de tu
+			distribución.
+			Por ejemplo, puedes continuar con la <a href="../../tutos/linux/install_niri.html">guía de Niri</a>; sus
+			paquetes y configuración son un caso particular, no una receta para KDE, XFCE o Hyprland.
+		</p>
+
+		<p>
+			Con NVIDIA, revisa además la compatibilidad del modelo, el controlador y el kernel con el entorno gráfico
+			que
+			vas a utilizar. El procedimiento puede requerir repositorios, módulos DKMS u opciones de Secure Boot
+			específicas. Sigue la documentación actual de tu distribución y del controlador; no existe una instalación
+			universal que sirva para todas las GPU NVIDIA.
+		</p>
+
+		<h2>6. Audio, Bluetooth y otros componentes opcionales</h2>
 
 		<p>
 			No todos necesitan instalar estos componentes antes del escritorio: algunos entornos los incluyen o los
@@ -441,7 +660,7 @@ lsusb</code></pre>
 				herramientas pueden ser incompatibles entre sí.</li>
 		</ul>
 
-		<h2>6. Lista de comprobación antes del entorno gráfico</h2>
+		<h2>7. Lista de comprobación antes del entorno gráfico</h2>
 
 		<p>Antes de continuar con la instalación de un escritorio, comprueba lo siguiente:</p>
 
@@ -452,13 +671,19 @@ lsusb</code></pre>
 			<li>Identificaste la tarjeta gráfica y los dispositivos importantes.</li>
 			<li>Los servicios que necesita tu instalación están habilitados con el sistema de inicio correcto.</li>
 			<li>Revisaste si tu procesador requiere microcódigo y si tu hardware necesita firmware adicional.</li>
+			<li>Si usarás Wayland, D-Bus y <code>XDG_RUNTIME_DIR</code> están disponibles para tu usuario.</li>
+			<li>El gestor de sesión y los permisos de dispositivos están configurados antes de iniciar el escritorio o
+				compositor que elegiste.</li>
+			<li>Instalaste únicamente los XDG Desktop Portals necesarios para las aplicaciones que usarás.</li>
 		</ul>
 
 		<p>
 			Una vez completados estos pasos, puedes continuar con la guía del entorno gráfico que quieras instalar. Los
-			paquetes de video, audio, sesión y servicios pueden variar según elijas GNOME, KDE Plasma, XFCE, un gestor
-			de
-			ventanas u otra opción; no es necesario instalar todas esas piezas por adelantado.
+			paquetes de video, audio, sesión y servicios pueden variar según elijas GNOME, KDE Plasma, XFCE o un
+			compositor
+			Wayland como <a href="../../tutos/linux/install_niri.html">Niri</a> o Hyprland; no es necesario instalar
+			todas
+			esas piezas por adelantado.
 		</p>
 
 		<div class="post-nav" id="post-nav"></div>

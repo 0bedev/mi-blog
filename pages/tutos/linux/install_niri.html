@@ -5,9 +5,10 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-	<title>TÍTULO DEL ARTÍCULO · 0bedev</title>
+	<title>instalar niri · 0bedev</title>
 
-	<meta name="description" content="Guía de instalación y configuración del compositor de ventanas Niri en distribuciones GNU/Linux.">
+	<meta name="description"
+		content="Guía de instalación y configuración del compositor de ventanas Niri en distribuciones GNU/Linux.">
 
 	<script>
 		try {
@@ -24,15 +25,374 @@
 	<link rel="stylesheet" href="../../../assets/css/article.css">
 </head>
 
-<body data-section="tutos" data-category="linux" data-post="install-niri">
+<body data-section="tutos" data-category="linux" data-post="install_niri">
 	<div id="site-header"></div>
 
 	<main class="container article">
 		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
 
-		<h1>TÍTULO DEL ARTÍCULO</h1>
+		<h1>Instalar y configurar Niri</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			En este tutorial explico cómo instalar y comenzar a configurar <strong>Niri</strong>, un compositor
+			de ventanas para Wayland con un flujo de trabajo basado en columnas. La interfaz está pensada para organizar
+			las ventanas de forma continua, sin depender de un sistema tradicional de espacios de trabajo llenos de
+			ventanas superpuestas a mi gusto una belleza.
+		</p>
+
+		<p>
+			Los ejemplos de instalación usan Arch Linux y sus derivados, como Artix (actualmente mi sistema principal).
+			Aunque el funcionamiento de Niri es parecido en cualquier distribución, los gestores de paquetes, los
+			servicios de inicio y los nombres de los paquetes pueden variar.
+		</p>
+
+		<h2>Qué es Niri</h2>
+		<p>
+			Niri es un compositor de ventanas de tipo <em>tiling</em> para Wayland. En lugar de mantener todas las
+			ventanas dentro de una cuadrícula fija o de permitir que ocupen el espacio libre sin un orden definido,
+			organiza las ventanas en columnas horizontales desplazables.
+		</p>
+
+		<p>
+			Cada aplicación puede ocupar una columna completa o compartirla con otras ventanas. Al abrir nuevas
+			ventanas, Niri puede colocarlas al lado de las existentes y mover la vista horizontalmente a través del
+			flujo de trabajo. También incluye varias características propias de los entornos modernos de Wayland, como
+			redimensionado interactivo, reglas por aplicación y soporte para entradas gráficas.
+		</p>
+
+		<h3>Características principales</h3>
+		<ul>
+			<li>Organización de ventanas en columnas desplazables.</li>
+			<li>Compositor moderno basado directamente en Wayland.</li>
+			<li>Configuración mediante el archivo <code>~/.config/niri/config.kdl</code>.</li>
+			<li>Compatibilidad con barras, lanzadores y utilidades creadas para Wayland.</li>
+			<li>Animaciones, espacios de trabajo y reglas configurables por aplicación.</li>
+		</ul>
+
+		<h2>Requisitos previos</h2>
+		<p>
+			Antes de instalar Niri es necesario tener una instalación base funcional con soporte gráfico y una sesión
+			activa
+			para el usuario.
+		</p>
+
+		<ul>
+			<li>Una distribución GNU/Linux con soporte para Wayland.</li>
+			<li>Controladores gráficos instalados y funcionando.</li>
+			<li>Acceso a <code>sudo</code> o permisos de administrador.</li>
+			<li>Una sesión de usuario funcional con D-Bus y <code>XDG_RUNTIME_DIR</code>.</li>
+			<li>Un gestor de inicio de sesión compatible o la posibilidad de iniciar el compositor desde una consola.
+			</li>
+		</ul>
+
+		<p>
+			Si todavía estás preparando una instalación mínima, revisa primero los controladores gráficos y los
+			componentes básicos de una sesión Wayland antes de continuar tengo una guia <a
+				href="../../guias/linux/preparing_linux_for_graphical.html">para eso</a>.
+		</p>
+
+		<h2>Instalación</h2>
+
+		<h3>Arch Linux y derivados</h3>
+		<p>
+			En Arch Linux puedes instalar Niri desde los repositorios oficiales si está disponible para tu versión:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S niri</code></pre>
+		<p>
+			Después de la instalación, conviene comprobar que el paquete creó una entrada de sesión compatible con tu
+			gestor de inicio:
+		</p>
+		<pre><code class="language-bash">ls /usr/share/wayland-sessions</code></pre>
+		<p>
+			También puedes consultar la ubicación de los archivos ejecutables y de configuración del paquete:
+		</p>
+		<pre><code class="language-bash">pacman -Ql niri</code></pre>
+
+		<h3>Artix Linux</h3>
+		<p>
+			En Artix Linux con repositorios basados en Arch puedes usar el mismo gestor de paquetes:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S niri</code></pre>
+		<p>
+			Después de instalarlo, el sistema necesita que exista una sesión de usuario activa para variables como
+			<code>XDG_RUNTIME_DIR</code> y para D-Bus. Esto puede gestionarse mediante <code>elogind</code>,
+			<code>turnstile</code> o otra herramienta equivalente según la configuración de tu sistema.
+		</p>
+
+		<h3>Otras distribuciones</h3>
+		<p>
+			En Fedora, NixOS, openSUSE y otras distribuciones, el paquete puede tener otro nombre o requerir activación
+			desde repositorios adicionales. Busca primero el paquete con el gestor de paquetes de tu distribución y
+			evita mezclar instrucciones de diferentes versiones del sistema.
+		</p>
+
+		<h2>Dependencias recomendadas</h2>
+		<p>
+			Niri proporciona el compositor de ventanas unicamente, pero se instalan herramientas independientes para
+			completar el escritorio tales como los que yo uso::
+		</p>
+		<ul>
+			<li><code>waybar</code>: barra de estado.</li>
+			<li><code>wofi</code>: lanzador de aplicaciones.</li>
+			<li><code>swaync</code>: servicio de notificaciones.</li>
+			<li><code>swaybg</code>: fondo de pantalla.</li>
+			<li><code>swayidle</code>: bloqueo o suspensión por inactividad.</li>
+			<li><code>alacritty</code>, <code>kitty</code> o otra terminal compatible con Wayland.</li>
+		</ul>
+
+		<p>
+			No es obligatorio instalar todas estas herramientas. Puedes comenzar únicamente con Niri y una terminal,
+			comprobar que la sesión funciona y añadir componentes según tus necesidades.
+		</p>
+
+		<h2>Iniciar Niri</h2>
+		<p>
+			Hay dos formas principales de iniciar Niri. La primera es desde un gestor de inicio de sesión gráfico, como
+			LightDM o SDDM. La segunda es desde una terminal virtual sin gestor gráfico.
+		</p>
+
+		<h3>Desde un gestor de inicio de sesión gráfico</h3>
+		<p>
+			Cierra la sesión actual, abre el menú de sesiones disponibles y selecciona <strong>Niri</strong>. El gestor
+			se encargará de iniciar el entorno gráfico, preparar el entorno del usuario y crear la sesión D-Bus.
+		</p>
+
+		<pre><code class="language-bash">ls /usr/share/wayland-sessions</code></pre>
+
+		<p>
+			Si aparece una entrada llamada <code>niri.desktop</code>, el paquete se encontró correctamente. Si no
+			aparece, revisa si tu distribución instaló el archivo de sesión en otra ruta o si debes instalar el paquete
+			correspondiente a la entrada de escritorio.
+		</p>
+
+		<p>
+			La opción del gestor suele iniciar Niri internamente con los argumentos adecuados. No necesitas ejecutar
+			<code>dbus-run-session niri --session</code> manualmente cuando el gestor ya administra correctamente la
+			sesión.
+		</p>
+
+		<h3>Desde una terminal virtual</h3>
+		<p>
+			Si no tienes un gestor gráfico o quieres iniciar Niri manualmente, puedes hacerlo desde una terminal
+			virtual. Primero confirma que estás dentro de tu usuario normal y no como <code>root</code>:
+		</p>
+
+		<pre><code class="language-bash">whoami</code></pre>
+
+		<p>
+			Cuando el sistema ya administra una sesión D-Bus activa y las variables necesarias están configuradas,
+			puedes iniciarlo así:
+		</p>
+
+		<pre><code class="language-bash">niri --session</code></pre>
+
+		<p>
+			En una instalación mínima o con runit, puede ser necesario crear una sesión D-Bus específica para el proceso
+			de Niri. En ese caso ejecutamos:
+		</p>
+
+		<pre><code class="language-bash">dbus-run-session niri --session</code></pre>
+
+		<p>
+			<code>dbus-run-session</code> crea una sesión D-Bus temporal para el usuario y mantiene el entorno
+			disponible mientras Niri está activo. <code>niri --session</code> indica a Niri que inicia como sesión de
+			escritorio. Esta forma es útil cuando no existe otro administrador de sesiones que prepare automáticamente
+			D-Bus y <code>XDG_RUNTIME_DIR</code>.
+		</p>
+
+		<p>
+			Algunas distribuciones usan herramientas adicionales como <code>elogind</code> o <code>turnstile</code>. Si
+			esas herramientas ya proporcionan una sesión de usuario funcional, puedes probar primero
+			<code>niri --session</code>. Si la sesión no inicia servicios como notificaciones, Portales o PipeWire,
+			prueba <code>dbus-run-session niri --session</code>.
+		</p>
+
+		<h3>Elegir el método adecuado</h3>
+		<ul>
+			<li><strong>Gestor gráfico instalado:</strong> selecciona Niri desde el menú de sesiones.</li>
+			<li><strong>Runit y terminal virtual sin administrador de sesión:</strong> usa
+				<code>dbus-run-session niri --session</code>.
+			</li>
+			<li><strong>Elogind o turnstile ya configurados:</strong> prueba primero <code>niri --session</code>.</li>
+		</ul>
+
+		<h2>Configuración inicial</h2>
+		<p>
+			La configuración principal suele encontrarse en <code>~/.config/niri/config.kdl</code> y la puede editar con
+			tu herramienta preferida, en mi caso Neovim.
+		</p>
+		<pre><code class="language-bash">nvim ~/.config/niri/config.kdl</code></pre>
+
+		<h3>Terminal predeterminada</h3>
+		<p>
+			Dentro de <code>config.kdl</code> puedes vincular una combinación de teclas al lanzamiento de tu terminal.
+			La sintaxis exacta depende de la versión de Niri, así que conviene partir de la configuración predeterminada
+			e identificar primero su bloque <code>binds</code>.
+		</p>
+		<pre><code class="language-kdl">// Ejemplo a adaptar dentro del bloque binds.
+Mod+T { spawn "alacritty"; }</code></pre>
+
+		<h3>Lanzador de aplicaciones</h3>
+		<p>
+			Si usas wofi, puedes enlazarlo a una combinación de teclas para mostrar las aplicaciones disponibles:
+		</p>
+		<pre><code class="language-kdl">// Ejemplo a adaptar dentro del bloque binds.
+Mod+D { spawn "wofi" "--show" "drun"; }</code></pre>
+
+		<h3>Atajos básicos</h3>
+		<p>
+			Tu configuración puede incluir al menos cuatro tipos de atajos:
+		</p>
+		<ul>
+			<li>Lanzar terminal y aplicaciones.</li>
+			<li>Mover el foco entre ventanas o columnas.</li>
+			<li>Cambiar el tamaño de una columna o ventana.</li>
+			<li>Cambiar de espacio de trabajo, abrir otra ventana o cerrar la aplicación activa.</li>
+		</ul>
+		<p>
+			Una buena práctica es comenzar con los atajos predeterminados y cambiar únicamente las combinaciones que
+			uses con frecuencia.
+		</p>
+
+		<h2>Arranque automático de aplicaciones</h2>
+		<p>
+			Niri puede ejecutar procesos al comenzar una sesión mediante una directiva como
+			<code>spawn-at-startup</code>. Así puedes iniciar la barra, las notificaciones y el fondo sin crear otro
+			gestor de arranque.
+		</p>
+
+		<pre><code class="language-kdl">// Ejemplo: adapta los nombres según los programas instalados.
+spawn-at-startup "waybar"
+spawn-at-startup "swaync"
+spawn-at-startup "swaybg" "-i" "/ruta/al/fondo.jpg"</code></pre>
+		<p>
+			Comprueba que los argumentos del programa sean válidos. Algunos programas usan opciones distintas o
+			requieren rutas absolutas a archivos y comandos.
+		</p>
+
+		<h2>Configuración del monitor</h2>
+		<p>
+			Los monitores se pueden configurar dentro de <code>config.kdl</code> mediante reglas de salida. En ellas
+			puedes indicar el nombre del monitor, la resolución, la frecuencia de actualización, la escala y su posición
+			si tienes más de una pantalla.
+		</p>
+		<p>
+			Usa primero el nombre real que reconoce el sistema. No necesitas definir todos los valores si el monitor ya
+			funciona con la resolución predeterminada.
+		</p>
+
+		<h3>Ejemplo</h3>
+		<pre><code class="language-kdl">// Reemplaza Nombre-del-monitor por el nombre mostrado por tu sistema.
+// output "Nombre-del-monitor" {
+//     mode "1920x1080@60"
+//     scale 1
+// }</code></pre>
+		<p>
+			Puedes consultar los nombres y resoluciones disponibles desde una sesión activa usando una herramienta
+			compatible con Wayland o los registros del compositor.
+		</p>
+
+		<h2>Configuración de entrada</h2>
+
+		<h3>Teclado</h3>
+		<p>
+			En <code>config.kdl</code> puedes definir el layout de teclado, variantes regionales y opciones como cambiar
+			la distribución por una combinación de teclas. Empieza con una configuración básica y prueba los cambios
+			antes de añadir variantes avanzadas.
+		</p>
+
+		<h3>Ratón y touchpad</h3>
+		<p>
+			Niri permite ajustar opciones de dispositivos de entrada, entre ellas la aceleración, el desplazamiento
+			natural y el uso del touchpad. La configuración exacta puede variar según la versión, por lo que conviene
+			consultar los ejemplos incluidos por el paquete que instalaste.
+		</p>
+
+		<h2>Sonido, pantalla y notificaciones</h2>
+		<p>
+			Niri no sustituye todas las herramientas del escritorio. El sonido puede gestionarse mediante
+			<code>PipeWire</code> y <code>WirePlumber</code>, mientras que el control del brillo depende de herramientas
+			como <code>brightnessctl</code> o los controles incluidos en tu distribución.
+		</p>
+		<p>
+			Las notificaciones pueden mostrarse con un servicio como <code>swaync</code> Para que aparezcan cuando una
+			aplicación las envía, el usuario
+			necesita una sesión gráfica activa y D-Bus correctamente configurado.
+		</p>
+
+		<h2>Capturas de pantalla</h2>
+		<p>
+			Para realizar capturas completas o seleccionar una región puedes usar la funcion ya integrada en Niri
+			declarandolo en su archivo de configuración.
+		</p>
+		<pre><code class="language-bash">// Capturas de pantalla
+Print { screenshot; }
+Ctrl+Print { screenshot-screen; }
+Alt+Print { screenshot-window; }</code></pre>
 
 
+		<h2>Problemas comunes</h2>
+
+		<h3>Niri no aparece en el gestor de inicio de sesión</h3>
+		<p>
+			Comprueba si el paquete creó una entrada de sesión Wayland:
+		</p>
+		<pre><code class="language-bash">ls /usr/share/wayland-sessions
+cat /usr/share/wayland-sessions/niri.desktop</code></pre>
+		<p>
+			Si el archivo no existe, revisa el paquete instalado o consulta si tu distribución crea una entrada con otro
+			nombre. Reiniciar el gestor de inicio también puede ser necesario para que detecte nuevas sesiones.
+		</p>
+
+		<h3>Pantalla negra al iniciar</h3>
+		<p>
+			Una pantalla negra puede indicar un problema con los controladores gráficos, una configuración de salida
+			incorrecta o una dependencia del entorno.
+		</p>
+		<ul>
+			<li>Comprueba que <code>niri</code> exista y se pueda ejecutar.</li>
+			<li>Verifica el registro de inicio de sesión y los errores del kernel relacionados con la GPU.</li>
+			<li>Prueba temporalmente la configuración predeterminada sin personalizaciones.</li>
+			<li>Revisa que el servidor D-Bus y <code>XDG_RUNTIME_DIR</code> estén disponibles para tu usuario.</li>
+		</ul>
+		<pre><code class="language-bash">echo $XDG_RUNTIME_DIR
+niri --version</code></pre>
+
+		<h3>Las aplicaciones no funcionan con Wayland</h3>
+		<p>
+			Algunas aplicaciones pueden necesitar una variable de entorno específica para usar Wayland. Por ejemplo, las
+			aplicaciones Qt pueden requerir una plataforma Wayland y Firefox puede tener habilitado el modo Wayland
+			según su compilación.
+		</p>
+		<pre><code class="language-bash"># Ejemplos, no variables obligatorias.
+export QT_QPA_PLATFORM=wayland
+export MOZ_ENABLE_WAYLAND=1</code></pre>
+		<p>
+			No conviene activar todas las variables sin probarlas. Primero comprueba si la aplicación ya funciona
+			nativamente en Wayland y usa XWayland únicamente cuando la aplicación no tenga soporte para Wayland.
+		</p>
+
+		<h2>Personalización final</h2>
+		<p>
+			Cuando la sesión ya sea estable, puedes personalizar los elementos visuales por separado: el tema de Waybar,
+			la fuente de la terminal, los colores de las aplicaciones, el fondo y el lanzador. Mantén una copia de
+			respaldo de <code>config.kdl</code> antes de realizar cambios grandes.
+		</p>
+		<pre><code class="language-bash">cp ~/.config/niri/config.kdl ~/.config/niri/config.kdl.backup</code></pre>
+
+		<h2>Conclusión</h2>
+		<p>
+			Niri ofrece una forma distinta de organizar las ventanas al combinar un flujo basado en columnas con las
+			características modernas de Wayland. La instalación inicial puede ser sencilla, pero una configuración
+			cómoda requiere ajustar la terminal, los atajos, la barra, las notificaciones y los programas que deben
+			iniciar con la sesión.
+		</p>
+		<p>
+			Lo recomendable es probar primero la configuración predeterminada, cambiar pocas opciones a la vez y
+			conservar una copia funcional antes de personalizar completamente el escritorio.
+		</p>
 
 		<div class="post-nav" id="post-nav"></div>
 	</main>

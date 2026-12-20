@@ -216,6 +216,7 @@ function highlightCode() {
 }
 
 
+/*
 // Envuelve cada tabla en un contenedor con scroll horizontal propio
 function wrapTables() {
 	var tables = document.querySelectorAll(".article table");
@@ -230,3 +231,4 @@ function wrapTables() {
 		wrap.appendChild(t);
 	}
 }
+*/
