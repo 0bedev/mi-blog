@@ -372,23 +372,32 @@ niri --version</code></pre>
 
 		<h3>Las aplicaciones no funcionan con Wayland</h3>
 		<p>
-			Que estés usando Niri no significa que todas las aplicaciones deban ejecutarse con el protocolo Wayland. Hay dos casos comunes:
+			Que estés usando Niri no significa que todas las aplicaciones deban ejecutarse con el protocolo Wayland. Hay
+			dos casos comunes:
 		</p>
 		<ul>
-			<li><strong>Wayland nativo:</strong> la aplicación se comunica directamente con el compositor. Cuando el programa lo soporta, normalmente es la opción preferible.</li>
-			<li><strong>XWayland:</strong> una capa de compatibilidad permite ejecutar aplicaciones antiguas que solo hablan X11 dentro de la sesión Wayland. La aplicación puede funcionar bien aunque no sea nativa.</li>
+			<li><strong>Wayland nativo:</strong> la aplicación se comunica directamente con el compositor. Cuando el
+				programa lo soporta, normalmente es la opción preferible.</li>
+			<li><strong>XWayland:</strong> una capa de compatibilidad permite ejecutar aplicaciones antiguas que solo
+				hablan X11 dentro de la sesión Wayland. La aplicación puede funcionar bien aunque no sea nativa.</li>
 		</ul>
 
 		<p>
-			Primero prueba abrir la aplicación sin cambiar variables. Niri puede integrar XWayland mediante <code>xwayland-satellite</code>; en versiones recientes se necesita que esté instalado y disponible en el <code>PATH</code>. Compruébalo con:
+			Primero prueba abrir la aplicación sin cambiar variables. Niri puede integrar XWayland mediante
+			<code>xwayland-satellite</code>; en versiones recientes se necesita que esté instalado y disponible en el
+			<code>PATH</code>. Compruébalo con:
 		</p>
 		<pre><code class="language-bash">command -v xwayland-satellite</code></pre>
 		<p>
-			Si no devuelve una ruta, instala el paquete desde los repositorios de tu distribución. En Arch o Artix puedes probar:
+			Si no devuelve una ruta, instala el paquete desde los repositorios de tu distribución. En Arch o Artix
+			puedes probar:
 		</p>
 		<pre><code class="language-bash">sudo pacman -S xwayland-satellite</code></pre>
 		<p>
-			Algunas distribuciones integran XWayland de otra forma o empaquetan esta dependencia junto con Niri. Consulta la documentación de tu paquete antes de añadir una configuración manual: en versiones actuales no suele ser necesario arrancar <code>xwayland-satellite</code> a mano ni definir <code>DISPLAY</code> manualmente.
+			Algunas distribuciones integran XWayland de otra forma o empaquetan esta dependencia junto con Niri.
+			Consulta la documentación de tu paquete antes de añadir una configuración manual: en versiones actuales no
+			suele ser necesario arrancar <code>xwayland-satellite</code> a mano ni definir <code>DISPLAY</code>
+			manualmente.
 		</p>
 
 		<h4>Comprobar el entorno de la sesión</h4>
@@ -402,43 +411,68 @@ niri --version</code></pre>
 		<pre><code class="language-text">WAYLAND_DISPLAY=wayland-1
 DISPLAY=:0</code></pre>
 		<ul>
-			<li><code>WAYLAND_DISPLAY=wayland-1</code> indica que el entorno conoce el socket de Wayland. El nombre puede ser diferente, por ejemplo <code>wayland-0</code>.</li>
-			<li><code>DISPLAY=:0</code> indica que también hay una conexión X11 disponible, normalmente para aplicaciones que se ejecutan mediante XWayland.</li>
-			<li>Si una variable aparece vacía, esa conexión no está anunciada en el entorno de esa terminal. Por ejemplo, sin <code>DISPLAY</code>, algunas aplicaciones que dependen de XWayland podrían no abrir.</li>
+			<li><code>WAYLAND_DISPLAY=wayland-1</code> indica que el entorno conoce el socket de Wayland. El nombre
+				puede ser diferente, por ejemplo <code>wayland-0</code>.</li>
+			<li><code>DISPLAY=:0</code> indica que también hay una conexión X11 disponible, normalmente para
+				aplicaciones que se ejecutan mediante XWayland.</li>
+			<li>Si una variable aparece vacía, esa conexión no está anunciada en el entorno de esa terminal. Por
+				ejemplo, sin <code>DISPLAY</code>, algunas aplicaciones que dependen de XWayland podrían no abrir.</li>
 		</ul>
 		<p>
-			Estas variables sirven como comprobación inicial, pero por sí solas <strong>no demuestran qué protocolo está usando una aplicación concreta</strong>. Si la aplicación abre, pero falla una función específica, identifica primero esa aplicación y consulta sus opciones o documentación.
+			Estas variables sirven como comprobación inicial, pero por sí solas <strong>no demuestran qué protocolo está
+				usando una aplicación concreta</strong>. Si la aplicación abre, pero falla una función específica,
+			identifica primero esa aplicación y consulta sus opciones o documentación.
 		</p>
 
 		<h4>Aplicaciones Qt, Electron y otras</h4>
 		<p>
-			Algunas aplicaciones permiten seleccionar su backend mediante una opción o variable. Por ejemplo, para probar Qt en Wayland puedes iniciar una aplicación desde una terminal así:
+			Algunas aplicaciones permiten seleccionar su backend mediante una opción o variable. Por ejemplo, para
+			probar Qt en Wayland puedes iniciar una aplicación desde una terminal así:
 		</p>
 		<pre><code class="language-bash">QT_QPA_PLATFORM=wayland nombre-de-la-aplicacion</code></pre>
 		<p>
-			Esta forma aplica la variable solo a ese proceso. Si Qt informa que no encuentra el plugin de Wayland, instala el paquete correspondiente de Qt Wayland para la versión usada por la aplicación —por ejemplo, <code>qt5-wayland</code> o <code>qt6-wayland</code> en Arch/Artix—, o vuelve a iniciarla sin forzar el backend para que use su opción predeterminada.
+			Esta forma aplica la variable solo a ese proceso. Si Qt informa que no encuentra el plugin de Wayland,
+			instala el paquete correspondiente de Qt Wayland para la versión usada por la aplicación —por ejemplo,
+			<code>qt5-wayland</code> o <code>qt6-wayland</code> en Arch/Artix—, o vuelve a iniciarla sin forzar el
+			backend para que use su opción predeterminada.
 		</p>
 		<p>
-			Las aplicaciones basadas en Electron pueden ofrecer una opción como <code>--ozone-platform=wayland</code>, pero el soporte y la opción disponible dependen de la versión de Electron y del empaquetado de cada aplicación. Prueba la opción específica de esa aplicación; si produce errores gráficos, quítala y deja que funcione mediante XWayland.
+			Las aplicaciones basadas en Electron pueden ofrecer una opción como <code>--ozone-platform=wayland</code>,
+			pero el soporte y la opción disponible dependen de la versión de Electron y del empaquetado de cada
+			aplicación. Prueba la opción específica de esa aplicación; si produce errores gráficos, quítala y deja que
+			funcione mediante XWayland.
 		</p>
 		<p>
-			Evita añadir <code>QT_QPA_PLATFORM</code>, <code>GDK_BACKEND</code> o variables similares globalmente a tu shell o a Niri sin una razón concreta. Pueden afectar otras aplicaciones y, en particular, forzar <code>GDK_BACKEND</code> puede interferir con funciones de captura de pantalla y portales.
+			Evita añadir <code>QT_QPA_PLATFORM</code>, <code>GDK_BACKEND</code> o variables similares globalmente a tu
+			shell o a Niri sin una razón concreta. Pueden afectar otras aplicaciones y, en particular, forzar
+			<code>GDK_BACKEND</code> puede interferir con funciones de captura de pantalla y portales.
 		</p>
 
 		<h4>Cuando fallan los selectores de archivos o compartir pantalla</h4>
 		<p>
-			Si la aplicación abre, pero no funciona el selector de archivos, la captura o compartir pantalla, puede faltar o no estar configurado <code>xdg-desktop-portal</code>. Eso es distinto de que la aplicación no sea compatible con Wayland: los portales proporcionan servicios que las aplicaciones solicitan a la sesión gráfica.
+			Si la aplicación abre, pero no funciona el selector de archivos, la captura o compartir pantalla, puede
+			faltar o no estar configurado <code>xdg-desktop-portal</code> esto lo
+			explico <a href="../../guias/linux/preparing_linux_for_graphical.html">mas a detalle aqui</a>. Eso es
+			distinto de que la aplicación no sea compatible con Wayland: los portales proporcionan servicios que las
+			aplicaciones solicitan a la sesión gráfica.
 		</p>
 		<p>
-			En Arch/Artix, revisa que tengas instalado <code>xdg-desktop-portal</code> y un backend adecuado, como <code>xdg-desktop-portal-gtk</code>. La captura o transmisión de pantalla puede requerir además un backend que implemente esa función, por ejemplo <code>xdg-desktop-portal-gnome</code>. La disponibilidad depende de los paquetes y la configuración de tu distribución. En sistemas sin systemd, comprueba también cómo se inician los portales en tu sesión; no asumas que se activarán automáticamente.
+			SI tienes Arch/Artix, revisa que tengas instalado <code>xdg-desktop-portal</code> y un backend adecuado,
+			como <code>xdg-desktop-portal-gtk</code>. La captura o transmisión de pantalla puede requerir además un
+			backend
+			que implemente esa función, por ejemplo <code>xdg-desktop-portal-gnome</code>. La disponibilidad depende de
+			los paquetes y la configuración de tu distribución. En sistemas sin systemd, comprueba también cómo se
+			inician los portales en tu sesión; no asumas que se activarán automáticamente.
 		</p>
 
 		<h4>Pasos rápidos para diagnosticarlo</h4>
 		<ol>
 			<li>Prueba la aplicación sin variables adicionales.</li>
-			<li>Comprueba si <code>xwayland-satellite</code> está instalado cuando necesites ejecutar una aplicación X11.</li>
+			<li>Comprueba si <code>xwayland-satellite</code> está instalado cuando necesites ejecutar una aplicación
+				X11.</li>
 			<li>Si la aplicación permite elegir backend, pruébalo solo para esa aplicación.</li>
-			<li>Si falla una función como compartir pantalla o abrir archivos, revisa los portales y los registros de la aplicación.</li>
+			<li>Si falla una función como compartir pantalla o abrir archivos, revisa los portales y los registros de la
+				aplicación.</li>
 			<li>Si el cambio empeora el comportamiento, elimina la opción o variable añadida y vuelve a probar.</li>
 		</ol>
 
