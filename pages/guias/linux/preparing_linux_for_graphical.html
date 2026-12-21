@@ -100,6 +100,7 @@ lsusb</code></pre>
 			<li><b>Debian y Ubuntu:</b> <code>sudo apt update &amp;&amp; sudo apt upgrade</code></li>
 			<li><b>Fedora:</b> <code>sudo dnf upgrade --refresh</code></li>
 			<li><b>Arch y Artix:</b> <code>sudo pacman -Syu</code></li>
+			<li><b>Void Linux:</b> <code>sudo xbps-install -Syu</code></li>
 			<li><b>openSUSE Leap:</b> <code>sudo zypper refresh &amp;&amp; sudo zypper update</code></li>
 			<li><b>openSUSE Tumbleweed:</b> consulta el procedimiento de actualización recomendado para Tumbleweed;
 				normalmente se utiliza <code>sudo zypper dup</code>.</li>
@@ -149,7 +150,10 @@ lsusb</code></pre>
 				configurada la instalación. En Artix, revisa el método usado en el
 				<a href="../../tutos/linux/install_artix_linux_base_runit.html">tutorial de instalación de Artix con
 					Runit</a>
-				y confirma que el servicio aparece activo después de reiniciar.
+				y confirma que el servicio aparece activo después de reiniciar. En Void Linux, Runit utiliza el
+				directorio <code>/var/service</code> y la herramienta <code>sv</code>; los enlaces de servicios se
+				gestionan
+				según la documentación de Void.
 			</li>
 		</ul>
 
@@ -187,9 +191,11 @@ lsusb</code></pre>
 			</li>
 			<li>
 				<b>Firmware:</b> archivos que algunos dispositivos necesitan para funcionar. Se distribuye en paquetes
-				cuyo
-				nombre varía; <code>linux-firmware</code> es común en algunas distribuciones, pero no es un instalador
-				universal de drivers.
+				cuyo nombre varía. En varias distribuciones aparece <code>linux-firmware</code>; en Void Linux hay
+				paquetes
+				específicos como <code>linux-firmware-amd</code> e <code>linux-firmware-intel</code> y pueden llegar
+				como
+				dependencias del kernel. No es un instalador universal de drivers.
 			</li>
 		</ul>
 
@@ -261,6 +267,7 @@ lsusb</code></pre>
 					<th>Arch / Artix</th>
 					<th>Debian / Ubuntu</th>
 					<th>Fedora</th>
+					<th>Void Linux</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -269,18 +276,35 @@ lsusb</code></pre>
 					<td><code>mesa</code></td>
 					<td><code>libgl1-mesa-dri</code></td>
 					<td><code>mesa-dri-drivers</code></td>
+					<td><code>mesa-dri</code></td>
+				</tr>
+				<tr>
+					<td>Loader Vulkan</td>
+					<td><code>vulkan-icd-loader</code></td>
+					<td><code>libvulkan1</code></td>
+					<td><code>vulkan-loader</code></td>
+					<td><code>vulkan-loader</code></td>
 				</tr>
 				<tr>
 					<td>Vulkan para Intel</td>
 					<td><code>vulkan-intel</code></td>
 					<td><code>mesa-vulkan-drivers</code></td>
 					<td><code>mesa-vulkan-drivers</code></td>
+					<td><code>mesa-vulkan-intel</code></td>
 				</tr>
 				<tr>
 					<td>Vulkan para AMD</td>
 					<td><code>vulkan-radeon</code></td>
 					<td><code>mesa-vulkan-drivers</code></td>
 					<td><code>mesa-vulkan-drivers</code></td>
+					<td><code>mesa-vulkan-radeon</code></td>
+				</tr>
+				<tr>
+					<td>VA-API AMD</td>
+					<td><code>libva-mesa-driver</code></td>
+					<td>Depende de la versión y el repositorio</td>
+					<td><code>mesa-va-drivers</code></td>
+					<td><code>mesa-vaapi</code></td>
 				</tr>
 			</tbody>
 		</table>
@@ -288,11 +312,25 @@ lsusb</code></pre>
 		<p>
 			Los nombres de la tabla son ejemplos para esas familias y pueden variar según la versión y los repositorios
 			configurados. En Debian/Ubuntu, el paquete Vulkan incluye soporte para distintas GPU compatibles con Mesa;
-			en
-			Arch/Artix se selecciona el paquete Vulkan que corresponda a la GPU. Si tienes gráficos híbridos —por
-			ejemplo,
-			Intel integrada más AMD dedicada— podrías necesitar más de una implementación. No instales Vulkan si no lo
-			necesitas y el paquete ya está presente.
+			en Arch/Artix se selecciona el paquete Vulkan que corresponda a la GPU.
+		</p>
+
+		<p>
+			El <b>loader Vulkan</b> es el componente que permite a las aplicaciones encontrar y cargar el controlador
+			Vulkan.
+			Sin él, una aplicación Vulkan no puede utilizar el soporte disponible, aunque tenga instalado
+			<code>vulkan-radeon</code>, <code>vulkan-intel</code> u otro controlador. No hace falta el loader para
+			iniciar
+			el entorno gráfico; solo es necesario al usar aplicaciones Vulkan. En Arch/Artix se llama
+			<code>vulkan-icd-loader</code> y puede estar instalado como dependencia aunque nunca lo hayas elegido
+			explícitamente.
+		</p>
+
+		<p>
+			Compara el loader con el controlador: el loader carga el soporte; <code>vulkan-radeon</code> o
+			<code>vulkan-intel</code> implementa Vulkan para tu GPU; Mesa proporciona distintas tecnologías gráficas.
+			No instales Vulkan si no lo necesitas. Si tienes gráficos híbridos —por ejemplo, Intel integrada más AMD
+			dedicada— podrías necesitar más de una implementación.
 		</p>
 
 		<p>
@@ -303,7 +341,10 @@ lsusb</code></pre>
 		<ul>
 			<li>
 				<b>Arch / Artix:</b> para OpenGL, <code>sudo pacman -S mesa</code>. Si tienes Intel y necesitas Vulkan,
-				usa <code>sudo pacman -S vulkan-intel</code>; para AMD, <code>sudo pacman -S vulkan-radeon</code>.
+				instala <code>vulkan-icd-loader vulkan-intel</code>; para AMD,
+				<code>vulkan-icd-loader vulkan-radeon</code>. Si el loader ya aparece como dependencia instalada, no
+				hace
+				falta volver a instalarlo.
 			</li>
 			<li>
 				<b>Debian / Ubuntu:</b> para OpenGL, <code>sudo apt install libgl1-mesa-dri</code>. Si necesitas Vulkan,
@@ -312,6 +353,12 @@ lsusb</code></pre>
 			<li>
 				<b>Fedora:</b> para OpenGL, <code>sudo dnf install mesa-dri-drivers</code>. Si necesitas Vulkan,
 				instala <code>mesa-vulkan-drivers</code>, que da soporte a las GPU compatibles de Intel y AMD.
+			</li>
+			<li>
+				<b>Void Linux:</b> para OpenGL con Mesa, <code>sudo xbps-install mesa-dri</code>. Para Vulkan instala
+				<code>vulkan-loader</code> y el controlador correspondiente: <code>mesa-vulkan-intel</code> en Intel o
+				<code>mesa-vulkan-radeon</code> en AMD. Por ejemplo:
+				<code>sudo xbps-install vulkan-loader mesa-vulkan-radeon</code>.
 			</li>
 		</ul>
 
@@ -333,6 +380,8 @@ lsusb</code></pre>
 
 		<ul>
 			<li><code>mesa</code>: componentes gráficos Mesa, incluido OpenGL.</li>
+			<li><code>vulkan-icd-loader</code>: carga el controlador Vulkan disponible para las aplicaciones
+				compatibles.</li>
 			<li><code>vulkan-radeon</code>: soporte Vulkan de Mesa para la GPU AMD.</li>
 			<li><code>libva-mesa-driver</code>: implementación VA-API de Mesa para aceleración de video en aplicaciones
 				compatibles. Es opcional y no se necesita para iniciar el entorno gráfico.</li>
@@ -347,9 +396,11 @@ lsusb</code></pre>
 
 		<p>
 			Si confirmaste que te faltan componentes y usas Artix/Arch, instala solo los que necesitas:
-			<code>mesa</code>
-			para la parte gráfica, <code>vulkan-radeon</code> si utilizarás Vulkan y <code>libva-mesa-driver</code> si
-			quieres VA-API en aplicaciones compatibles. No copies estos nombres en otra distribución. Para diagnosticar
+			<code>mesa</code> para la parte gráfica, <code>vulkan-icd-loader vulkan-radeon</code> si utilizarás Vulkan y
+			<code>libva-mesa-driver</code> si quieres VA-API en aplicaciones compatibles. Si
+			<code>vulkan-icd-loader</code> ya está instalado como dependencia, no hace falta volver a instalarlo. No
+			copies
+			estos nombres en otra distribución. Para diagnosticar
 			VA-API existe <code>vainfo</code>, normalmente disponible en el paquete <code>libva-utils</code> en
 			Arch/Artix;
 			el nombre puede cambiar en otras distribuciones. Es una herramienta de verificación, no el driver.
@@ -364,17 +415,36 @@ lsusb</code></pre>
 				<code>radeon</code>, el kernel ya está usando ese módulo.
 			</li>
 			<li>
-				Comprueba los paquetes instalados. En Arch/Artix puedes filtrar la lista con
-				<code>pacman -Q | grep -E '^(mesa|vulkan)'</code>; en Debian/Ubuntu, con
-				<code>dpkg -l | grep -E 'mesa|vulkan'</code>; y en Fedora, con
-				<code>rpm -qa | grep -E '^(mesa|vulkan)'</code>. Si no aparece un paquete, no significa automáticamente
-				que
-				falte el controlador del kernel: puede estar integrado en el kernel o tener otro nombre.
+				Comprueba los paquetes instalados.
+				<ul>
+					<li>
+						Arch/Artix: puedes consultar <code>pacman -Q | grep -E '^(mesa|vulkan)'</code> o comprobar uno
+						concreto con <code>pacman -Q vulkan-icd-loader vulkan-radeon</code>
+					</li>
+				</ul>
+				<ul>
+					<li>
+						Debian/Ubuntu: con <code>dpkg -l | grep -E 'mesa|vulkan'</code>
+					</li>
+				</ul>
+				<ul>
+					<li>
+						Fedora: con <code>rpm -qa | grep -E '^(mesa|vulkan)'</code>
+					</li>
+				</ul>
+				<ul>
+					<li>
+						Void Linux, con <code>xbps-query -l | grep -E 'mesa|vulkan'</code>. Luego usa
+						<code>vulkaninfo --summary</code> para comprobar si el sistema detecta tu GPU Vulkan (necesitas
+						el paquete <code>Vulkan-Tools</code> para usar esta herramienta).
+					</li>
+				</ul>
+
 			</li>
 			<li>
 				Si falta un componente, busca el nombre en los repositorios oficiales: por ejemplo,
-				<code>pacman -Ss vulkan</code>, <code>apt search mesa-vulkan</code> o
-				<code>dnf search mesa-vulkan</code>. Confirma que el paquete corresponde a tu GPU y consulta la
+				<code>pacman -Ss vulkan</code>, <code>apt search mesa-vulkan</code>, <code>dnf search mesa-vulkan</code>
+				o <code>xbps-query -Rs vulkan</code>. Confirma que el paquete corresponde a tu GPU y consulta la
 				documentación de tu distribución antes de instalarlo.
 			</li>
 		</ol>

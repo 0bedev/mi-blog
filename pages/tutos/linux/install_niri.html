@@ -88,9 +88,8 @@
 		</ul>
 
 		<p>
-			Si todavía estás preparando una instalación mínima, revisa primero los controladores gráficos y los
-			componentes básicos de una sesión Wayland antes de continuar tengo una guia <a
-				href="../../guias/linux/preparing_linux_for_graphical.html">para eso</a>.
+			Si todavía estás preparando una instalación mínima, revisa primero los controladores gráficos antes de
+			continuar tengo una guia <a href="../../guias/linux/preparing_linux_for_graphical.html">para eso</a>.
 		</p>
 
 		<h2>Instalación</h2>
@@ -212,6 +211,18 @@
 			</li>
 			<li><strong>Elogind o turnstile ya configurados:</strong> prueba primero <code>niri --session</code>.</li>
 		</ul>
+
+		<h3>Iniciar Niri automaticamnete desde ttty</h3>
+		<p>
+			Si inicias Niri atraves de tty sin un gestor grafico y quieres que inicie automaticamnete al iniciar tu
+			sesion tienes que configurar esto en el archivo de configuración de tu shell solo hay que agregar el
+			siguiente bloque y listo automaticamete al iniciar sesion en tu usuario iniciara Niri.
+		</p>
+		<pre><code class="language-bash">if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+    exec dbus-run-session niri --session
+fi</code></pre>
+
+
 
 		<h2>Configuración inicial</h2>
 		<p>
@@ -419,6 +430,39 @@ DISPLAY=:0</code></pre>
 				ejemplo, sin <code>DISPLAY</code>, algunas aplicaciones que dependen de XWayland podrían no abrir.</li>
 		</ul>
 		<p>
+			Antes de modificar la configuración, asegúrate de estar comprobando la terminal desde dentro de una sesión
+			activa de Niri. Si estás ejecutando el comando desde una TTY sin iniciar el compositor, las variables pueden
+			aparecer vacías porque todavía no existe una sesión Wayland o X11 activa.
+		</p>
+		<p>
+			Si el valor de <code>WAYLAND_DISPLAY</code> está vacío dentro de Niri, primero abre una terminal nueva desde
+			el lanzador y repite la comprobación. Si sigue vacío, reinicia el compositor y revisa sus registros para
+			confirmar si el socket Wayland se creó. Una sesión iniciada manualmente puede requerir
+			<code>dbus-run-session niri --session</code>, como se explicó anteriormente.
+		</p>
+		<p>
+			Si <code>DISPLAY</code> está vacío y una aplicación X11 no abre, verifica primero si
+			<code>xwayland-satellite</code> está instalado y disponible:
+		</p>
+		<pre><code class="language-bash">command -v xwayland-satellite
+niri --version</code></pre>
+		<p>
+			Si el comando no devuelve una ruta, puede faltar la integración XWayland o el paquete puede llamarse de
+			forma distinta en tu distribución. Consulta primero el paquete instalado y su documentación antes de añadir
+			una configuración manual.
+		</p>
+		<p>
+			Después de hacer cambios, reinicia Niri y vuelve a comprobar las variables desde una terminal nueva. Si una
+			aplicación sigue sin abrir, ejecútala desde esa terminal para ver el mensaje de error:
+		</p>
+		<pre><code class="language-bash">nombre-de-la-aplicacion</code></pre>
+		<p>
+			A partir del resultado puedes distinguir entre una aplicación que necesita Wayland, otra que requiere
+			XWayland o una que simplemente tiene un problema distinto. Una variable vacía no se corrige globalmente
+			poniendo más variables en el shell: primero hay que resolver por qué no existe o no está disponible el
+			socket correspondiente.
+		</p>
+		<p>
 			Estas variables sirven como comprobación inicial, pero por sí solas <strong>no demuestran qué protocolo está
 				usando una aplicación concreta</strong>. Si la aplicación abre, pero falla una función específica,
 			identifica primero esa aplicación y consulta sus opciones o documentación.
@@ -484,6 +528,7 @@ DISPLAY=:0</code></pre>
 		</p>
 		<pre><code class="language-bash">cp ~/.config/niri/config.kdl ~/.config/niri/config.kdl.backup</code></pre>
 
+
 		<h2>Para terminar</h2>
 		<p>
 			Niri ofrece una forma distinta de organizar las ventanas al combinar un flujo basado en columnas con las
@@ -495,6 +540,8 @@ DISPLAY=:0</code></pre>
 			Lo recomendable es probar primero la configuración predeterminada, cambiar pocas opciones a la vez y
 			conservar una copia funcional antes de personalizar completamente el escritorio.
 		</p>
+
+
 
 		<div class="post-nav" id="post-nav"></div>
 	</main>
