@@ -5,10 +5,10 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-	<title>Preparar distro Linux para un entorno gráfico · 0bedev</title>
+	<title>Preparar Artix Linux para un entorno gráfico · 0bedev</title>
 
 	<meta name="description"
-		content="Guía para actualizar y preparar una instalación base de Linux antes de instalar un entorno gráfico, con notas para distintas distribuciones y hardware.">
+		content="Guía para actualizar y preparar una instalación base de Artix Linux antes de instalar un entorno gráfico.">
 
 	<script>
 		try {
@@ -25,56 +25,45 @@
 	<link rel="stylesheet" href="../../../assets/css/article.css">
 </head>
 
-<body data-section="guias" data-category="linux" data-post="preparing_linux_for_graphical">
+<body data-section="guias" data-category="linux" data-post="preparing_artix_for_graphical">
 	<div id="site-header"></div>
 
 	<main class="container article">
 		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
 
-		<h1>Preparar una distribución Linux para instalar un entorno gráfico</h1>
+		<h1>Preparar Artix Linux para instalar un entorno gráfico</h1>
 		<p class="meta" id="post-meta"></p>
 		<nav class="toc" id="toc" aria-label="Índice"></nav>
 
 		<p>
-			Una vez instalado un sistema Linux en modo base, todavía conviene revisar algunas cosas antes de instalar un
-			entorno gráfico: actualizar el sistema, identificar el hardware y comprobar que la red y los servicios
-			necesarios funcionan. Esta guía reúne ese proceso y añade ejemplos para varias distribuciones.
+			Después de instalar Artix Linux en modo base, conviene revisar el sistema antes de añadir un entorno
+			gráfico:
+			actualizar los paquetes, identificar el hardware y comprobar que la red y los servicios necesarios
+			funcionan.
+			En esta guía recorro esos pasos para Artix.
 		</p>
 
 		<p>
-			Los objetivos son parecidos entre distribuciones, pero los comandos, los nombres de los paquetes y la forma
-			de
-			iniciar servicios pueden cambiar. Por eso, no copies todos los ejemplos: identifica primero qué distribución
-			y sistema de inicio tienes y sigue solamente la sección correspondiente. Los pasos de hardware también
-			dependen
-			de los componentes de cada computadora.
+			Asumo que ya tienes Artix instalado, una cuenta con permisos administrativos y acceso a una terminal. Esta
+			guía no cubre la instalación desde una ISO ni instala un escritorio específico. Artix no utiliza systemd y
+			permite elegir entre sistemas de inicio como OpenRC, runit, s6 y Dinit; los pasos para habilitar servicios
+			cambian según el que hayas seleccionado.
 		</p>
 
-		<p>
-			Esta guía parte de que ya tienes Linux instalado, una cuenta de usuario con permisos administrativos y
-			acceso a
-			una terminal. No cubre la instalación desde una ISO ni la instalación de un escritorio específico. Tómala
-			como
-			una guía para saber qué revisar y cómo orientarte, no como una receta universal: los comandos de paquetes
-			son
-			ejemplos para las distribuciones nombradas y debes verificar las instrucciones de tu versión antes de
-			usarlos.
-		</p>
-
-		<h2>1. Identificar la distribución y el hardware</h2>
+		<h2>1. Identificar la instalación y el hardware</h2>
 
 		<p>
-			Antes de instalar paquetes, averigua qué distribución y kernel estás usando. Estos comandos sirven en la
-			mayoría de las distribuciones Linux:
+			Antes de instalar paquetes, comprueba que el sistema sea Artix y averigua qué kernel está en ejecución:
 		</p>
 
 		<pre><code class="language-bash">cat /etc/os-release
 uname -r</code></pre>
 
 		<p>
-			El primer comando muestra información de la distribución; el segundo, la versión del kernel en ejecución.
-			Para identificar tarjetas de video, red y otros dispositivos PCI puedes usar <code>lspci</code>. Para
-			dispositivos USB, puedes usar <code>lsusb</code>:
+			El primer comando muestra información de Artix; el segundo, la versión del kernel en ejecución. Para
+			identificar tarjetas de video, red y otros dispositivos PCI puedes usar <code>lspci</code>. Para
+			dispositivos
+			USB, puedes usar <code>lsusb</code>:
 		</p>
 
 		<pre><code class="language-bash">lspci -k
@@ -82,41 +71,26 @@ lsusb</code></pre>
 
 		<p>
 			La opción <code>-k</code> de <code>lspci</code> muestra, entre otros datos, el módulo del kernel asociado a
-			cada
-			dispositivo. Si los comandos no existen en tu sistema, instala los paquetes que los contienen usando el
-			gestor
-			de paquetes de tu distribución. El nombre de esos paquetes puede variar.
+			cada dispositivo. En Artix, <code>lspci</code> forma parte de <code>pciutils</code> y <code>lsusb</code> de
+			<code>usbutils</code>. Si faltan, instálalos con <code>sudo pacman -S pciutils usbutils</code>.
 		</p>
 
-		<h2>2. Actualizar el sistema</h2>
+		<h2>2. Actualizar Artix</h2>
 
 		<p>
-			Antes de agregar componentes, aplica las actualizaciones disponibles. Usa solo el comando de tu
-			distribución;
-			no mezcles repositorios ni gestores de paquetes de distintas familias.
+			Antes de agregar componentes, actualiza el sistema con <code>pacman</code>. En Artix se recomienda hacer una
+			actualización completa y no actualizar paquetes de forma parcial:
 		</p>
-
-		<ul>
-			<li><b>Debian y Ubuntu:</b> <code>sudo apt update &amp;&amp; sudo apt upgrade</code></li>
-			<li><b>Fedora:</b> <code>sudo dnf upgrade --refresh</code></li>
-			<li><b>Arch y Artix:</b> <code>sudo pacman -Syu</code></li>
-			<li><b>Void Linux:</b> <code>sudo xbps-install -Syu</code></li>
-			<li><b>openSUSE Leap:</b> <code>sudo zypper refresh &amp;&amp; sudo zypper update</code></li>
-			<li><b>openSUSE Tumbleweed:</b> consulta el procedimiento de actualización recomendado para Tumbleweed;
-				normalmente se utiliza <code>sudo zypper dup</code>.</li>
-		</ul>
-
+		<pre><code class="language-bash">sudo pacman -Syu</code></pre>
 		<p>
-			Estos son ejemplos para las distribuciones mencionadas; sus derivadas pueden tener diferencias. Lee los
-			mensajes del gestor de paquetes antes de confirmar cambios y reinicia si se actualizó el kernel o algún
+			Lee los mensajes de <code>pacman</code> antes de confirmar. Reinicia si se actualizó el kernel o algún
 			componente que lo requiera.
 		</p>
 
 		<h2>3. Revisar la red y los servicios</h2>
 
 		<p>
-			Comprueba que tienes conexión y que puedes acceder a los repositorios de tu distribución. Si usas
-			NetworkManager,
+			Comprueba que tienes conexión y que puedes acceder a los repositorios de Artix. Si usas NetworkManager,
 			puedes revisar el estado de los dispositivos con:
 		</p>
 
@@ -124,45 +98,39 @@ lsusb</code></pre>
 
 		<p>
 			El comando <code>nmcli</code> forma parte de NetworkManager. Si no está instalado o no utilizas
-			NetworkManager,
-			usa la herramienta de red que corresponda a tu instalación.
+			NetworkManager, usa la herramienta de red que corresponda a tu instalación.
 		</p>
 
 		<p>
-			La forma de habilitar un servicio depende del sistema de inicio. No basta con instalar un paquete si el
-			servicio
-			necesario no está iniciado. Como referencia, estos son ejemplos para algunos sistemas:
+			En Artix, instalar NetworkManager no siempre basta: también hay que instalar y habilitar el servicio que
+			corresponde al sistema de inicio elegido. Comprueba los paquetes disponibles con <code>pacman -Ss
+			networkmanager</code> y utiliza el paquete de integración apropiado.
 		</p>
 
 		<ul>
 			<li>
-				<b>systemd:</b> para habilitar NetworkManager ahora y en los siguientes arranques, normalmente se usa
-				<code>sudo systemctl enable --now NetworkManager</code>. El nombre del servicio puede variar.
+				<b>OpenRC:</b> si instalaste la integración de NetworkManager para OpenRC, añade el servicio al nivel
+				predeterminado con <code>sudo rc-update add NetworkManager default</code> e inícialo con
+				<code>sudo rc-service NetworkManager start</code>.
 			</li>
 			<li>
-				<b>OpenRC:</b> cuando el paquete proporciona un servicio llamado <code>NetworkManager</code>,
-				normalmente se
-				agrega al nivel de inicio predeterminado con <code>sudo rc-update add NetworkManager default</code> y se
-				inicia con <code>sudo rc-service NetworkManager start</code>.
+				<b>Runit:</b> instala la integración de NetworkManager para runit y habilítala según el procedimiento de
+				<a href="../../tutos/linux/install_artix_linux_base_runit.html">instalación de Artix con runit</a>.
+				Después, comprueba que el servicio esté activo y siga habilitado tras reiniciar.
 			</li>
 			<li>
-				<b>Runit:</b> la ubicación del directorio de servicios activos depende de la distribución y de cómo fue
-				configurada la instalación. En Artix, revisa el método usado en el
-				<a href="../../tutos/linux/install_artix_linux_base_runit.html">tutorial de instalación de Artix con
-					Runit</a>
-				y confirma que el servicio aparece activo después de reiniciar. En Void Linux, Runit utiliza el
-				directorio <code>/var/service</code> y la herramienta <code>sv</code>; los enlaces de servicios se
-				gestionan
-				según la documentación de Void.
+				<b>Dinit o s6:</b> instala la integración correspondiente a tu sistema de inicio y sigue las
+				instrucciones
+				de Artix para habilitar el servicio. No uses comandos de OpenRC o runit en esas instalaciones.
 			</li>
 		</ul>
 
 		<p>
-			Algunos entornos gráficos y componentes de escritorio necesitan servicios como D-Bus y un gestor de sesiones
-			(como <code>elogind</code> o una alternativa de la distribución). Verifica qué paquetes y servicios
-			recomienda
-			la documentación de tu distribución y habilítalos con el método de tu sistema de inicio. No instales varias
-			implementaciones de gestión de sesiones sin saber cuál necesitas.
+			Los entornos gráficos también pueden necesitar D-Bus y un gestor de sesiones, por ejemplo
+			<code>elogind</code> o <code>turnstile</code>. En Artix debes configurar esos componentes para el sistema
+			de inicio que elegiste; no asumas que quedan activos automáticamente al instalar los paquetes. Evita
+			instalar
+			varios gestores de sesiones a la vez.
 		</p>
 
 		<h2>4. Firmware, microcódigo y drivers</h2>
@@ -174,35 +142,31 @@ lsusb</code></pre>
 		<ul>
 			<li>
 				<b>Módulo del kernel:</b> permite que Linux se comunique con el dispositivo. Para gráficos AMD puede
-				aparecer
-				<code>amdgpu</code>; para Intel, <code>i915</code> o <code>xe</code>. Muchos vienen incluidos con el
-				kernel,
-				por lo que no se instalan como un paquete llamado igual.
+				aparecer <code>amdgpu</code>; para Intel, <code>i915</code> o <code>xe</code>. Muchos vienen incluidos
+				con el kernel, por lo que no se instalan como un paquete llamado igual.
 			</li>
 			<li>
 				<b>Mesa:</b> aporta componentes de espacio de usuario para OpenGL y otros gráficos. Que el módulo del
-				kernel
-				esté cargado no significa por sí solo que toda la aceleración gráfica esté correctamente instalada.
+				kernel esté cargado no significa por sí solo que toda la aceleración gráfica esté correctamente
+				instalada.
 			</li>
 			<li>
 				<b>Vulkan:</b> es otra interfaz gráfica, utilizada por ciertos juegos y aplicaciones. Su controlador
-				puede
-				ser un paquete separado y es opcional si ningún programa que usarás lo necesita.
+				puede ser un paquete separado y es opcional si ningún programa que usarás lo necesita.
 			</li>
 			<li>
-				<b>Firmware:</b> archivos que algunos dispositivos necesitan para funcionar. Se distribuye en paquetes
-				cuyo nombre varía. En varias distribuciones aparece <code>linux-firmware</code>; en Void Linux hay
+				<b>Firmware:</b> archivos que algunos dispositivos necesitan para funcionar. En Artix, busca los
 				paquetes
-				específicos como <code>linux-firmware-amd</code> e <code>linux-firmware-intel</code> y pueden llegar
-				como
-				dependencias del kernel. No es un instalador universal de drivers.
+				disponibles con <code>pacman -Ss linux-firmware</code>; los nombres y la división por dispositivos
+				pueden
+				cambiar. Comprueba qué firmware necesita tu hardware antes de instalar paquetes adicionales. El firmware
+				puede llegar como dependencia del kernel y no es un instalador universal de controladores.
 			</li>
 		</ul>
 
 		<p>
 			Por eso, antes de instalar algo, identifica el dispositivo con <code>lspci -k</code>, mira qué módulo está
-			en
-			uso y comprueba qué paquetes ya tienes. Si un dispositivo no funciona, investiga si falta un módulo, un
+			en uso y comprueba qué paquetes ya tienes. Si un dispositivo no funciona, investiga si falta un módulo, un
 			componente de usuario o firmware: instalar Mesa no soluciona necesariamente un problema de firmware, y
 			viceversa.
 		</p>
@@ -210,9 +174,9 @@ lsusb</code></pre>
 		<h3>Controladores gráficos según el fabricante</h3>
 
 		<p>
-			La siguiente tabla resume las opciones habituales para las GPU. Es una orientación, no una lista de paquetes
-			para instalar tal cual: los nombres cambian según la distribución, la generación de la tarjeta y el kernel.
-			Primero identifica tu GPU y el módulo que está usando con <code>lspci -k</code>.
+			La siguiente tabla resume las opciones habituales para las GPU en Artix. Es una orientación, no una lista de
+			paquetes para instalar tal cual: lo necesario depende de la generación de la tarjeta, el kernel y las
+			funciones que quieras usar. Primero identifica tu GPU y el módulo que está usando con <code>lspci -k</code>.
 		</p>
 
 		<table>
@@ -228,7 +192,7 @@ lsusb</code></pre>
 				<tr>
 					<td>Intel</td>
 					<td><code>i915</code> o <code>xe</code>, según la generación de la GPU y el kernel.</td>
-					<td>Mesa; el paquete de Vulkan depende de la distribución.</td>
+					<td>Mesa; <code>vulkan-intel</code> si necesitas Vulkan.</td>
 					<td>El controlador suele venir con el kernel. No instales otro paquete de video sin comprobar si
 						hace falta.</td>
 				</tr>
@@ -236,7 +200,7 @@ lsusb</code></pre>
 					<td>AMD</td>
 					<td><code>amdgpu</code> en muchas GPU modernas; <code>radeon</code> en algunos modelos antiguos.
 					</td>
-					<td>Mesa; los paquetes de Vulkan varían según la distribución.</td>
+					<td>Mesa; <code>vulkan-radeon</code> si necesitas Vulkan.</td>
 					<td>Algunos dispositivos necesitan firmware. El firmware no es lo mismo que el controlador del
 						kernel.</td>
 				</tr>
@@ -244,8 +208,8 @@ lsusb</code></pre>
 					<td>NVIDIA</td>
 					<td><code>nouveau</code> o un módulo de NVIDIA compatible con el modelo y el kernel.</td>
 					<td>La pila gráfica depende de la opción de controlador elegida.</td>
-					<td>La instalación puede requerir repositorios y pasos específicos de la distribución; se explica
-						aparte.</td>
+					<td>En Artix, comprueba la disponibilidad y compatibilidad del paquete con tu kernel antes de
+						instalarlo.</td>
 				</tr>
 			</tbody>
 		</table>
@@ -264,55 +228,43 @@ lsusb</code></pre>
 			<thead>
 				<tr>
 					<th>Componente</th>
-					<th>Arch / Artix</th>
-					<th>Debian / Ubuntu</th>
-					<th>Fedora</th>
-					<th>Void Linux</th>
+					<th>Paquete en Artix</th>
+					<th>Cuándo instalarlo</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr>
 					<td>OpenGL / Mesa</td>
 					<td><code>mesa</code></td>
-					<td><code>libgl1-mesa-dri</code></td>
-					<td><code>mesa-dri-drivers</code></td>
-					<td><code>mesa-dri</code></td>
+					<td>Base gráfica para GPU Intel y AMD; revisa si ya está instalado.</td>
 				</tr>
 				<tr>
 					<td>Loader Vulkan</td>
 					<td><code>vulkan-icd-loader</code></td>
-					<td><code>libvulkan1</code></td>
-					<td><code>vulkan-loader</code></td>
-					<td><code>vulkan-loader</code></td>
+					<td>Solo para aplicaciones que usan Vulkan.</td>
 				</tr>
 				<tr>
 					<td>Vulkan para Intel</td>
 					<td><code>vulkan-intel</code></td>
-					<td><code>mesa-vulkan-drivers</code></td>
-					<td><code>mesa-vulkan-drivers</code></td>
-					<td><code>mesa-vulkan-intel</code></td>
+					<td>Si tu GPU Intel necesita soporte Vulkan.</td>
 				</tr>
 				<tr>
 					<td>Vulkan para AMD</td>
 					<td><code>vulkan-radeon</code></td>
-					<td><code>mesa-vulkan-drivers</code></td>
-					<td><code>mesa-vulkan-drivers</code></td>
-					<td><code>mesa-vulkan-radeon</code></td>
+					<td>Si tu GPU AMD necesita soporte Vulkan.</td>
 				</tr>
 				<tr>
 					<td>VA-API AMD</td>
 					<td><code>libva-mesa-driver</code></td>
-					<td>Depende de la versión y el repositorio</td>
-					<td><code>mesa-va-drivers</code></td>
-					<td><code>mesa-vaapi</code></td>
+					<td>Opcional; para aceleración de vídeo en aplicaciones compatibles.</td>
 				</tr>
 			</tbody>
 		</table>
 
 		<p>
-			Los nombres de la tabla son ejemplos para esas familias y pueden variar según la versión y los repositorios
-			configurados. En Debian/Ubuntu, el paquete Vulkan incluye soporte para distintas GPU compatibles con Mesa;
-			en Arch/Artix se selecciona el paquete Vulkan que corresponda a la GPU.
+			Estos nombres corresponden a los paquetes habituales de Artix. Antes de instalarlos, comprueba si ya están
+			presentes y confirma su disponibilidad con <code>pacman -Ss nombre-del-paquete</code>. El controlador Vulkan
+			debe corresponder a tu GPU; no necesitas instalar Vulkan para iniciar el entorno gráfico.
 		</p>
 
 		<p>
@@ -321,7 +273,7 @@ lsusb</code></pre>
 			Sin él, una aplicación Vulkan no puede utilizar el soporte disponible, aunque tenga instalado
 			<code>vulkan-radeon</code>, <code>vulkan-intel</code> u otro controlador. No hace falta el loader para
 			iniciar
-			el entorno gráfico; solo es necesario al usar aplicaciones Vulkan. En Arch/Artix se llama
+			el entorno gráfico; solo es necesario al usar aplicaciones Vulkan. En Artix el paquete se llama
 			<code>vulkan-icd-loader</code> y puede estar instalado como dependencia aunque nunca lo hayas elegido
 			explícitamente.
 		</p>
@@ -334,48 +286,25 @@ lsusb</code></pre>
 		</p>
 
 		<p>
-			Si verificaste que falta un componente, estos son ejemplos de instalación. Mesa es la parte gráfica básica;
-			Vulkan es opcional y solo debes añadirlo si lo necesitas. No ejecutes todos los comandos a la vez:
+			Si comprobaste que falta un componente, instálalo desde los repositorios habilitados de Artix. Mesa suele
+			ser
+			la base gráfica para Intel y AMD; Vulkan y VA-API son opcionales:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S mesa
+# Intel: sudo pacman -S vulkan-icd-loader vulkan-intel
+# AMD:   sudo pacman -S vulkan-icd-loader vulkan-radeon</code></pre>
+		<p>
+			No instales todos los ejemplos a la vez: elige el controlador que corresponde a tu GPU y solo añade Vulkan
+			si lo necesitas. Revisa primero los paquetes instalados y los mensajes de <code>pacman</code>; algunos
+			pueden
+			estar presentes como dependencias del entorno gráfico.
 		</p>
 
-		<ul>
-			<li>
-				<b>Arch / Artix:</b> para OpenGL, <code>sudo pacman -S mesa</code>. Si tienes Intel y necesitas Vulkan,
-				instala <code>vulkan-icd-loader vulkan-intel</code>; para AMD,
-				<code>vulkan-icd-loader vulkan-radeon</code>. Si el loader ya aparece como dependencia instalada, no
-				hace
-				falta volver a instalarlo.
-			</li>
-			<li>
-				<b>Debian / Ubuntu:</b> para OpenGL, <code>sudo apt install libgl1-mesa-dri</code>. Si necesitas Vulkan,
-				instala <code>mesa-vulkan-drivers</code>, que contiene las implementaciones compatibles de Intel y AMD.
-			</li>
-			<li>
-				<b>Fedora:</b> para OpenGL, <code>sudo dnf install mesa-dri-drivers</code>. Si necesitas Vulkan,
-				instala <code>mesa-vulkan-drivers</code>, que da soporte a las GPU compatibles de Intel y AMD.
-			</li>
-			<li>
-				<b>Void Linux:</b> para OpenGL con Mesa, <code>sudo xbps-install mesa-dri</code>. Para Vulkan instala
-				<code>vulkan-loader</code> y el controlador correspondiente: <code>mesa-vulkan-intel</code> en Intel o
-				<code>mesa-vulkan-radeon</code> en AMD. Por ejemplo:
-				<code>sudo xbps-install vulkan-loader mesa-vulkan-radeon</code>.
-			</li>
-		</ul>
+		<h3>Ejemplo real: AMD Radeon RX 580 en Artix</h3>
 
 		<p>
-			En instalaciones de escritorio, algunos de estos paquetes ya vienen instalados o se agregan como
-			dependencias.
-			Revisa primero el estado del sistema y la documentación de tu versión; la tabla no sustituye las
-			instrucciones
-			oficiales de cada distribución.
-		</p>
-
-		<h3>Ejemplo real: AMD Radeon RX 580 en Artix / Arch</h3>
-
-		<p>
-			En mi equipo tengo una Radeon RX 580. En una instalación Artix/Arch, estos paquetes cubren funciones
-			distintas;
-			no son tres nombres para el mismo driver:
+			En mi equipo tengo una Radeon RX 580. En Artix, estos paquetes cubren funciones distintas; no son tres
+			nombres para el mismo controlador:
 		</p>
 
 		<ul>
@@ -389,21 +318,17 @@ lsusb</code></pre>
 
 		<p>
 			El módulo del kernel que normalmente se usa con esta tarjeta es <code>amdgpu</code>; se comprueba con
-			<code>lspci -k</code> y suele venir con el kernel, no como uno de esos tres paquetes. El firmware es otra
-			pieza:
-			verifica si el paquete de firmware recomendado por tu distribución ya está instalado antes de agregar nada.
+			<code>lspci -k</code> y suele venir con el kernel, no como uno de esos paquetes. El firmware es otra pieza:
+			comprueba los paquetes de Artix con <code>pacman -Ss linux-firmware</code> antes de instalar nada adicional.
 		</p>
 
 		<p>
-			Si confirmaste que te faltan componentes y usas Artix/Arch, instala solo los que necesitas:
-			<code>mesa</code> para la parte gráfica, <code>vulkan-icd-loader vulkan-radeon</code> si utilizarás Vulkan y
-			<code>libva-mesa-driver</code> si quieres VA-API en aplicaciones compatibles. Si
-			<code>vulkan-icd-loader</code> ya está instalado como dependencia, no hace falta volver a instalarlo. No
-			copies
-			estos nombres en otra distribución. Para diagnosticar
-			VA-API existe <code>vainfo</code>, normalmente disponible en el paquete <code>libva-utils</code> en
-			Arch/Artix;
-			el nombre puede cambiar en otras distribuciones. Es una herramienta de verificación, no el driver.
+			Si confirmaste que faltan componentes en Artix, instala solo los que necesitas: <code>mesa</code> para la
+			parte gráfica, <code>vulkan-icd-loader vulkan-radeon</code> si utilizarás Vulkan y
+			<code>libva-mesa-driver</code> si quieres VA-API en aplicaciones compatibles. Si el loader ya está instalado
+			como dependencia, no hace falta volver a instalarlo. Para diagnosticar VA-API puedes usar
+			<code>vainfo</code>, disponible en el paquete <code>libva-utils</code>; es una herramienta de verificación,
+			no el controlador.
 		</p>
 
 		<h3>Cómo identificar qué está instalado y qué falta</h3>
@@ -415,37 +340,15 @@ lsusb</code></pre>
 				<code>radeon</code>, el kernel ya está usando ese módulo.
 			</li>
 			<li>
-				Comprueba los paquetes instalados.
-				<ul>
-					<li>
-						Arch/Artix: puedes consultar <code>pacman -Q | grep -E '^(mesa|vulkan)'</code> o comprobar uno
-						concreto con <code>pacman -Q vulkan-icd-loader vulkan-radeon</code>
-					</li>
-				</ul>
-				<ul>
-					<li>
-						Debian/Ubuntu: con <code>dpkg -l | grep -E 'mesa|vulkan'</code>
-					</li>
-				</ul>
-				<ul>
-					<li>
-						Fedora: con <code>rpm -qa | grep -E '^(mesa|vulkan)'</code>
-					</li>
-				</ul>
-				<ul>
-					<li>
-						Void Linux, con <code>xbps-query -l | grep -E 'mesa|vulkan'</code>. Luego usa
-						<code>vulkaninfo --summary</code> para comprobar si el sistema detecta tu GPU Vulkan (necesitas
-						el paquete <code>Vulkan-Tools</code> para usar esta herramienta).
-					</li>
-				</ul>
-
+				Comprueba los paquetes instalados con <code>pacman -Q | grep -E '^(mesa|vulkan)'</code>. Para consultar
+				paquetes concretos, usa <code>pacman -Q vulkan-icd-loader vulkan-radeon</code> y sustituye el nombre por
+				el que corresponda a tu GPU.
 			</li>
 			<li>
-				Si falta un componente, busca el nombre en los repositorios oficiales: por ejemplo,
-				<code>pacman -Ss vulkan</code>, <code>apt search mesa-vulkan</code>, <code>dnf search mesa-vulkan</code>
-				o <code>xbps-query -Rs vulkan</code>. Confirma que el paquete corresponde a tu GPU y consulta la
-				documentación de tu distribución antes de instalarlo.
+				Si falta un componente, busca si está disponible en tus repositorios de Artix con
+				<code>pacman -Ss nombre-del-paquete</code>. Confirma que corresponde a tu GPU y a la función que
+				necesitas
+				antes de instalarlo.
 			</li>
 		</ol>
 
@@ -459,16 +362,11 @@ lsusb</code></pre>
 		</p>
 
 		<p>
-			NVIDIA tiene varias opciones. <code>nouveau</code> es un controlador abierto; también existen módulos de
-			kernel
-			abiertos oficiales para algunas tarjetas compatibles. Esto no significa que toda la pila gráfica de NVIDIA
-			sea abierta: los componentes de usuario y el proceso de instalación dependen del controlador elegido. El
-			controlador propietario puede requerir habilitar repositorios adicionales y comprobar la compatibilidad con
-			el
-			kernel, DKMS y Secure Boot. Por esas diferencias, dedicaré una guía aparte a instalar NVIDIA en
-			distribuciones
-			concretas. Mientras tanto, sigue la documentación oficial de tu distribución y evita instalar paquetes al
-			azar.
+			En Artix, NVIDIA puede utilizar <code>nouveau</code> o un controlador propietario compatible con tu GPU y
+			kernel. Antes de instalar paquetes, identifica el modelo y comprueba la disponibilidad con
+			<code>pacman -Ss nvidia</code>. La opción propietaria puede requerir módulos DKMS y configuración adicional
+			según el kernel; sigue las instrucciones actuales de Artix y no mezcles paquetes destinados a kernels
+			distintos.
 		</p>
 
 		<h3>Wi-Fi y otros dispositivos</h3>
@@ -483,24 +381,23 @@ lsusb</code></pre>
 		<h3>Microcódigo del procesador</h3>
 
 		<p>
-			El microcódigo corrige o actualiza el comportamiento interno del procesador: no es el driver de la tarjeta
-			gráfica ni el firmware de la GPU. Algunas distribuciones lo ofrecen como paquetes separados para Intel y
-			AMD;
-			otras pueden instalarlo o configurarlo de otra forma. Comprueba las instrucciones de tu distribución y
-			verifica
-			si se requiere regenerar el initramfs o actualizar la configuración del gestor de arranque. No uses
-			instrucciones de GRUB si tu sistema utiliza otro gestor.
+			El microcódigo corrige o actualiza el comportamiento interno del procesador; no es el controlador de la
+			tarjeta gráfica ni el firmware de la GPU. En Artix, busca los paquetes <code>intel-ucode</code> o
+			<code>amd-ucode</code> según tu procesador. Tras instalarlos, sigue la guía de <a
+				href="https://wiki.archlinux.org/title/Microcode">Arch</a> para incluir el
+			microcódigo en el initramfs o configurarlo con tu gestor de arranque. Los pasos dependen de si usas, por
+			ejemplo, GRUB, Limine u otro gestor.
 		</p>
 
 		<h2>5. Preparación para Wayland y entornos gráficos</h2>
 
 		<p>
-			Wayland es un protocolo gráfico que usan compositores y entornos de escritorio. Niri e Hyprland son ejemplos
-			de
-			compositores; KDE Plasma y GNOME son entornos más completos, mientras que XFCE tradicionalmente usa X11 y su
-			soporte de Wayland depende de la versión. Cada opción puede requerir componentes distintos. En general,
-			necesitarás controladores gráficos, una sesión de usuario
-			activa y los servicios que use el escritorio elegido.
+			Wayland es un protocolo gráfico que usan compositores y entornos de escritorio disponibles para Artix. Niri
+			e
+			Hyprland son ejemplos de compositores; KDE Plasma, GNOME y XFCE son entornos más completos. Cada opción
+			puede
+			requerir componentes distintos. En todos los casos necesitarás controladores gráficos, una sesión de usuario
+			activa y los servicios correspondientes al sistema de inicio que elegiste en Artix.
 		</p>
 
 		<h3>D-Bus y XDG_RUNTIME_DIR</h3>
@@ -508,10 +405,9 @@ lsusb</code></pre>
 		<p>
 			D-Bus es un bus de comunicación que permite a las aplicaciones de la sesión intercambiar solicitudes. Por
 			separado, <code>XDG_RUNTIME_DIR</code> apunta al directorio temporal privado del usuario, normalmente
-			<code>/run/user/$UID</code>. Un componente de gestión de sesiones —como systemd-logind, elogind o turnstile,
-			según la distribución— suele preparar este directorio y otros datos de la sesión; D-Bus debe estar
-			disponible
-			para el usuario.
+			<code>/run/user/$UID</code>. En Artix, herramientas como elogind o turnstile pueden preparar este directorio
+			y otros datos de la sesión, según cómo hayas configurado el sistema de inicio. D-Bus también debe estar
+			disponible para el usuario.
 		</p>
 
 		<pre><code class="language-bash">echo $XDG_RUNTIME_DIR
@@ -528,17 +424,50 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 		<h3>Elogind, permisos y D-Bus</h3>
 
 		<p>
-			En sistemas sin systemd, <code>elogind</code> puede proporcionar el registro de sesiones y permisos sobre la
-			pantalla, audio, entrada y otros dispositivos. Los paquetes exactos varían; en Artix existe el paquete
-			<code>elogind-runit</code> como adaptación de elogind para runit. En distribuciones con systemd suele estar
-			integrado o disponible como parte del sistema de inicio.
+			En Artix, <code>elogind</code> puede proporcionar el registro de sesiones y permisos sobre la pantalla, el
+			audio, los dispositivos de entrada y otros recursos. Si usas runit, instala la integración con:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S elogind-runit</code></pre>
+		<p>
+			Después vuelve a iniciar sesión para que la sesión del usuario reciba los cambios.
+			<code>elogind-runit</code> es solo para runit. Si usas OpenRC, s6 o Dinit, instala la integración
+			correspondiente a ese sistema de inicio. No combines elogind con otro gestor de sesiones como turnstile;
+			elige una sola implementación.
 		</p>
 
 		<p>
-			No instales elogind si tu distribución ya usa otro gestor de sesión compatible o si systemd ya proporciona
-			esas funciones. Más de una implementación puede duplicar servicios o crear comportamientos inesperados.
-			Después de instalar el gestor correspondiente, confirma que tu sesión lo usa y reinicia antes de iniciar el
-			entorno gráfico o compositor que elegiste.
+			También puedes tener configurada otra herramienta de sesión, como turnstile. No ejecutes dos gestores de
+			sesión a la vez: pueden duplicar servicios o producir comportamientos inesperados. Tras configurarlo,
+			comprueba que la sesión de usuario use el gestor elegido y vuelve a iniciar sesión antes de arrancar el
+			entorno
+			gráfico o compositor.
+		</p>
+
+		<h3>Polkit y el agente de autenticación</h3>
+		<p>
+			<code>polkit</code> permite que aplicaciones gráficas soliciten autorización para acciones administrativas
+			sin
+			ejecutar el escritorio como <code>root</code>. Según la aplicación y sus reglas, puede utilizarse al montar
+			una
+			unidad extraíble o al cambiar ajustes de red o energía. Para que aparezca una ventana donde introducir la
+			contraseña se necesita también un <em>agente de autenticación</em> dentro de la sesión; instalar Polkit sin
+			un
+			agente no proporciona ese diálogo.
+		</p>
+		<p>
+			En Artix puedes instalar el servicio y un agente gráfico con:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S polkit polkit-gnome</code></pre>
+
+		<p>
+			O <code>hyprpolkitagent</code> si vas a usar Wayland.
+		</p>
+		<p>
+			Asegúrate de que el bus de sistema de D-Bus esté activo. Si usas un compositor sin agente propio.
+		</p>
+		Si tu entorno ya inicia su propio agente de Polkit, no arranques un segundo. Polkit no es necesario para que
+		el compositor se dibuje, pero sí para que las aplicaciones compatibles puedan pedir autorización y mostrar
+		el diálogo gráfico correspondiente.
 		</p>
 
 		<h3>XDG Desktop Portals</h3>
@@ -609,7 +538,8 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 				<tr>
 					<td><code>xdg-desktop-portal-xapp</code></td>
 					<td>Backend del proyecto XApp, usado en algunos entornos como Cinnamon, MATE y XFCE.</td>
-					<td>Úsalo si está disponible y recomendado por tu distribución; GTK puede ser una alternativa.</td>
+					<td>En Artix, instálalo solo si tu entorno lo requiere y el paquete está disponible; GTK puede ser
+						una alternativa.</td>
 				</tr>
 				<tr>
 					<td><code>oo7-portal</code> o <code>gnome-keyring</code></td>
@@ -632,9 +562,8 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 			El sistema usa una configuración de portales para decidir qué implementación atiende cada función. El
 			archivo
 			<code>portals.conf</code> puede definir una opción predeterminada y asignar backends diferentes a funciones
-			como <code>FileChooser</code> o <code>ScreenCast</code>. Muchos escritorios y compositores instalan su
-			propia
-			configuración; comprueba que corresponda a tu versión y evita copiar archivos de otra distribución a ciegas.
+			como <code>FileChooser</code> o <code>ScreenCast</code>. Comprueba que la configuración instalada en Artix
+			corresponda al compositor y a los backends que elegiste; no copies archivos de configuración a ciegas.
 		</p>
 
 		<p>
@@ -648,12 +577,11 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 
 		<p>
 			No instales todos los backends disponibles: más de uno puede ofrecer la misma interfaz y competir por
-			atender
-			la solicitud. Instala el que recomienda tu escritorio/compositor y los complementarios que hagan falta. Por
-			ejemplo, <code>xdg-desktop-portal-wlr</code> está pensado para compositores basados en wlroots; no es una
-			opción
-			universal para Wayland, y Hyprland y Niri tienen recomendaciones propias. Los nombres de paquetes, la
-			configuración y la activación del servicio pueden variar por distribución y sistema de inicio.
+			atender la solicitud. Instala el recomendado por tu escritorio o compositor y los complementarios que hagan
+			falta. Por ejemplo, <code>xdg-desktop-portal-wlr</code> está pensado para compositores basados en wlroots;
+			no es universal para Wayland, y Hyprland y Niri tienen recomendaciones propias. En Artix, comprueba los
+			paquetes con <code>pacman -Ss xdg-desktop-portal</code> y habilita los servicios según el sistema de inicio
+			que hayas elegido.
 		</p>
 
 		<h4>Señales de que falta o está mal configurado un portal</h4>
@@ -668,11 +596,12 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 		</ul>
 
 		<p>
-			Ante esos síntomas, comprueba que la sesión tenga D-Bus y <code>XDG_RUNTIME_DIR</code>, que el portal base y
-			el backend adecuado estén instalados, y que la configuración seleccione ese backend. Para compartir
-			pantalla,
-			comprueba además PipeWire y que el escritorio o compositor se haya iniciado como una sesión gráfica. No
-			intentes arreglar un portal instalando varios backends al azar: pueden competir por la misma función.
+			Ante esos síntomas en Artix, comprueba que la sesión tenga D-Bus y <code>XDG_RUNTIME_DIR</code>, que el
+			portal
+			base y el backend adecuado estén instalados, y que la configuración seleccione ese backend. Para compartir
+			pantalla, comprueba además PipeWire y que el escritorio o compositor se haya iniciado como una sesión
+			gráfica. No intentes arreglar un portal instalando varios backends al azar: pueden competir por la misma
+			función.
 		</p>
 
 		<h3>Comprobaciones antes de iniciar el entorno o compositor</h3>
@@ -683,32 +612,23 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 			</li>
 			<li>La sesión tiene D-Bus y <code>XDG_RUNTIME_DIR</code> apunta a tu usuario.</li>
 			<li>Tienes acceso a la GPU y a los dispositivos de entrada sin ejecutar el entorno como root.</li>
-			<li>El gestor de inicio de sesión o el método de inicio manual corresponde a tu escritorio/compositor y
-				distribución.</li>
+			<li>El gestor de inicio de sesión o el método de inicio manual corresponde a tu escritorio/compositor y al
+				sistema de inicio configurado en Artix.</li>
 			<li>Los portales instalados corresponden a las funciones que necesitas y a tu entorno gráfico.</li>
 		</ul>
 
 		<p>
 			Un entorno completo como KDE Plasma o GNOME suele integrar muchas herramientas y servicios. En un compositor
 			minimalista como Niri o Hyprland, quizá debas elegir por separado una barra, terminal, lanzador,
-			notificaciones
-			y portales. XFCE puede tener requisitos distintos según la versión y si usa X11 o Wayland. No hace falta
-			instalar todos esos componentes antes de elegir qué entorno utilizar.
+			notificaciones y portales. XFCE puede tener requisitos distintos según la versión y si usa X11 o Wayland. En
+			Artix, añade solo los componentes que vayas a utilizar y comprueba que sean compatibles con tu sistema de
+			inicio.
 		</p>
 
 		<p>
-			Para una instalación concreta, sigue la guía de ese entorno/compositor y las instrucciones de tu
-			distribución.
-			Por ejemplo, puedes continuar con la <a href="../../tutos/linux/install_niri.html">guía de Niri</a>; sus
-			paquetes y configuración son un caso particular, no una receta para KDE, XFCE o Hyprland.
-		</p>
-
-		<p>
-			Con NVIDIA, revisa además la compatibilidad del modelo, el controlador y el kernel con el entorno gráfico
-			que
-			vas a utilizar. El procedimiento puede requerir repositorios, módulos DKMS u opciones de Secure Boot
-			específicas. Sigue la documentación actual de tu distribución y del controlador; no existe una instalación
-			universal que sirva para todas las GPU NVIDIA.
+			Si tu equipo usa NVIDIA, comprueba la compatibilidad del modelo, el controlador y el kernel de Artix. El
+			controlador propietario puede requerir módulos DKMS y configuración adicional; consulta la documentación
+			actual de Artix antes de instalarlo y evita mezclar paquetes destinados a kernels distintos.
 		</p>
 
 		<h2>6. Audio, Bluetooth y otros componentes opcionales</h2>
@@ -719,15 +639,20 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 		</p>
 
 		<ul>
-			<li><b>Audio:</b> <a href="../../tutos/linux/config_and_install_pipewire.html">PipeWire</a> y PulseAudio
-				son soluciones habituales. La elección y los paquetes dependen de la
-				distribución y del entorno que planeas instalar.</li>
-			<li><b>Bluetooth:</b> si vas a usar dispositivos Bluetooth, revisa que el hardware esté detectado y sigue la
-				documentación de tu distribución para instalar y habilitar el servicio correspondiente.</li>
-			<li><b>Impresión:</b> instala y configura un sistema de impresión solo si tienes una impresora que quieras
-				usar.</li>
-			<li><b>Portátiles:</b> revisa las recomendaciones de energía y suspensión de tu distribución; algunas
-				herramientas pueden ser incompatibles entre sí.</li>
+			<li><b>Audio:</b> PipeWire o PulseAudio pueden gestionar el sonido. En Artix, revisa la
+				<a href="../../tutos/linux/config_and_install_pipewire.html">guía de PipeWire</a> y sigue la sección
+				correspondiente a Artix y al sistema de inicio que utilizas.
+			</li>
+			<li><b>Bluetooth:</b> si lo necesitas, identifica el adaptador y busca los paquetes disponibles con
+				<code>pacman -Ss bluez</code>. Instala también la integración del servicio que corresponda a tu sistema
+				de
+				inicio.
+			</li>
+			<li><b>Impresión:</b> si tienes una impresora, busca los paquetes de CUPS con
+				<code>pacman -Ss cups</code> y habilita el servicio usando la integración apropiada para Artix.
+			</li>
+			<li><b>Portátiles:</b> revisa las herramientas de energía y suspensión disponibles en los repositorios de
+				Artix; evita activar varias que realicen la misma función.</li>
 		</ul>
 
 		<h2>7. Lista de comprobación antes del entorno gráfico</h2>
@@ -748,12 +673,10 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 		</ul>
 
 		<p>
-			Una vez completados estos pasos, puedes continuar con la guía del entorno gráfico que quieras instalar. Los
-			paquetes de video, audio, sesión y servicios pueden variar según elijas GNOME, KDE Plasma, XFCE o un
-			compositor
-			Wayland como <a href="../../tutos/linux/install_niri.html">Niri</a> o Hyprland; no es necesario instalar
-			todas
-			esas piezas por adelantado.
+			Una vez completados estos pasos, puedes continuar con la guía del entorno gráfico que quieras instalar en
+			Artix. Los paquetes de vídeo, audio, sesión y servicios dependen de si eliges GNOME, KDE Plasma, XFCE o un
+			compositor Wayland como <a href="../../tutos/linux/install_niri_in_artix.html">Niri</a> o Hyprland. No hace
+			falta instalar todas esas piezas por adelantado.
 		</p>
 
 		<div class="post-nav" id="post-nav"></div>

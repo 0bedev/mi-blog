@@ -86,14 +86,14 @@ export const POSTS =
 		},
 
 		{
-			section: "tutos", category: "linux", slug: "install_niri",
-			title: "Instalar gestor de ventanas niri", description: "Instalar, configurar y personalizar.",
+			section: "tutos", category: "linux", slug: "install_niri_in_artix",
+			title: "Instalar gestor de ventanas niri en Artix", description: "Instalar, configurar y personalizar.",
 			date: "2026-12-18", tags: ["terminal", "linux"]
 		},
 
 		{
-			section: "guias", category: "linux", slug: "preparing_linux_for_graphical",
-			title: "Preparar una distro Linux para un entorno gráfico", description: "Preparar una instalación base y revisar drivers antes de instalar un entorno gráfico.",
+			section: "guias", category: "linux", slug: "preparing_artix_for_graphical",
+			title: "Preparar Artix Linux para un entorno gráfico", description: "Preparar una instalación base de artix y revisar drivers antes de instalar un entorno gráfico.",
 			date: "2026-12-18", tags: ["terminal", "linux", "hardware"]
 		},
 

@@ -5,10 +5,9 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-	<title>instalar niri · 0bedev</title>
+	<title>instalar niri en Artix· 0bedev</title>
 
-	<meta name="description"
-		content="Guía de instalación y configuración del compositor de ventanas Niri en distribuciones GNU/Linux.">
+	<meta name="description" content="Guía para instalar y configurar el compositor Niri en Artix Linux.">
 
 	<script>
 		try {
@@ -25,27 +24,27 @@
 	<link rel="stylesheet" href="../../../assets/css/article.css">
 </head>
 
-<body data-section="tutos" data-category="linux" data-post="install_niri">
+<body data-section="tutos" data-category="linux" data-post="install_niri_in_artix">
 	<div id="site-header"></div>
 
 	<main class="container article">
 		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
 
-		<h1>Instalar y configurar Niri</h1>
+		<h1>Instalar y configurar Niri en Artix</h1>
 		<p class="meta" id="post-meta"></p>
 		<nav class="toc" id="toc" aria-label="Índice"></nav>
 
 		<p>
-			En este tutorial explico cómo instalar y comenzar a configurar <strong>Niri</strong>, un compositor
-			de ventanas para Wayland con un flujo de trabajo basado en columnas. La interfaz está pensada para organizar
-			las ventanas de forma continua, sin depender de un sistema tradicional de espacios de trabajo llenos de
-			ventanas superpuestas a mi gusto una belleza.
+			En este tutorial explico cómo instalar y comenzar a configurar <strong>Niri</strong> en Artix Linux. Niri es
+			un compositor de ventanas para Wayland con un flujo de trabajo basado en columnas: organiza las ventanas en
+			una secuencia horizontal desplazable, en lugar de apilarlas unas sobre otras.
 		</p>
 
 		<p>
-			Los ejemplos de instalación usan Arch Linux y sus derivados, como Artix (actualmente mi sistema principal).
-			Aunque el funcionamiento de Niri es parecido en cualquier distribución, los gestores de paquetes, los
-			servicios de inicio y los nombres de los paquetes pueden variar.
+			La guía está pensada específicamente para <strong>Artix Linux</strong>. Artix utiliza <code>pacman</code>
+			para
+			instalar paquetes y permite elegir entre distintos sistemas de inicio; por eso, algunos pasos de la sesión
+			gráfica dependen de la configuración que hayas seleccionado al instalar el sistema.
 		</p>
 
 		<h2>Qué es Niri</h2>
@@ -74,58 +73,58 @@
 		<h2>Requisitos previos</h2>
 		<p>
 			Antes de instalar Niri es necesario tener una instalación base funcional con soporte gráfico y una sesión
-			activa
-			para el usuario.
+			activa para el usuario.
 		</p>
 
 		<ul>
-			<li>Una distribución GNU/Linux con soporte para Wayland.</li>
+			<li>Una instalación funcional de <strong>Artix Linux</strong>.</li>
 			<li>Controladores gráficos instalados y funcionando.</li>
 			<li>Acceso a <code>sudo</code> o permisos de administrador.</li>
-			<li>Una sesión de usuario funcional con D-Bus y <code>XDG_RUNTIME_DIR</code>.</li>
-			<li>Un gestor de inicio de sesión compatible o la posibilidad de iniciar el compositor desde una consola.
-			</li>
+			<li>D-Bus y <code>XDG_RUNTIME_DIR</code> disponibles en la sesión del usuario.</li>
+			<li>Un gestor de inicio de sesión compatible o acceso a una TTY para iniciar Niri.</li>
 		</ul>
 
 		<p>
-			Si todavía estás preparando una instalación mínima, revisa primero los controladores gráficos antes de
-			continuar tengo una guia <a href="../../guias/linux/preparing_linux_for_graphical.html">para eso</a>.
+			Si todavía estás preparando una instalación mínima de Artix, revisa primero los controladores gráficos en
+			<a href="../../guias/linux/preparing_linux_for_graphical.html">esta guía</a>.
 		</p>
 
-		<h2>Instalación</h2>
-
-		<h3>Arch Linux y derivados como Artix Linux</h3>
+		<h2>Instalación en Artix</h2>
 		<p>
-			En Arch Linux puedes instalar Niri desde los repositorios oficiales si está disponible para tu versión:
+			Actualiza el sistema e instala Niri desde los repositorios habilitados en tu instalación de Artix:
 		</p>
-		<pre><code class="language-bash">sudo pacman -S niri</code></pre>
+		<pre><code class="language-bash">sudo pacman -Syu niri</code></pre>
 		<p>
-			Después de la instalación, conviene comprobar que el paquete creó una entrada de sesión compatible con tu
-			gestor de inicio:
+			Si <code>pacman</code> no encuentra el paquete, comprueba primero qué repositorios tienes habilitados y si
+			Niri está disponible en ellos:
 		</p>
-		<pre><code class="language-bash">ls /usr/share/wayland-sessions</code></pre>
+		<pre><code class="language-bash">pacman -Ss niri</code></pre>
 		<p>
-			También puedes consultar la ubicación de los archivos ejecutables y de configuración del paquete:
+			Después de instalarlo, comprueba si el paquete incluye una entrada de sesión y revisa los archivos que
+			instaló:
 		</p>
-		<pre><code class="language-bash">pacman -Ql niri</code></pre>
-
+		<pre><code class="language-bash">ls /usr/share/wayland-sessions
+pacman -Ql niri</code></pre>
 		<p>
-			Después de instalarlo, el sistema necesita que exista una sesión de usuario activa para variables como
-			<code>XDG_RUNTIME_DIR</code> y para D-Bus. Esto puede gestionarse mediante <code>elogind</code>,
-			<code>turnstile</code> u otra herramienta equivalente según la configuración de tu sistema.
+			Artix no utiliza systemd. Para que Niri y las aplicaciones gráficas funcionen correctamente, inicia la
+			sesión
+			con D-Bus y asegúrate de que <code>XDG_RUNTIME_DIR</code> esté definido. La forma de proporcionar la sesión
+			de usuario depende del sistema de inicio y de las herramientas que configuraste en Artix, como
+			<code>elogind</code> o <code>turnstile</code>. Si tu instalación usa runit y quieres utilizar elogind,
+			instala la integración correspondiente:
 		</p>
-
-		<h3>Otras distribuciones</h3>
+		<pre><code class="language-bash">sudo pacman -S elogind-runit</code></pre>
 		<p>
-			En Fedora, NixOS, openSUSE y otras distribuciones, el paquete puede tener otro nombre o requerir activación
-			desde repositorios adicionales. Busca primero el paquete con el gestor de paquetes de tu distribución y
-			evita mezclar instrucciones de diferentes versiones del sistema.
+			Este paquete es específico de runit. Después de instalarlo, habilita el servicio siguiendo el procedimiento
+			de Artix para runit y vuelve a iniciar sesión; si utilizas OpenRC, s6 o Dinit, instala la integración
+			correspondiente a ese sistema en lugar de <code>elogind-runit</code>.
 		</p>
 
 		<h2>Dependencias recomendadas</h2>
 		<p>
-			Niri proporciona el compositor de ventanas unicamente, pero se instalan herramientas independientes para
-			completar el escritorio, estas son las que yo uso:
+			Niri proporciona únicamente el compositor. En Artix puedes completar el escritorio con herramientas
+			independientes como estas; comprueba su disponibilidad en tus repositorios con
+			<code>pacman -Ss nombre</code>:
 		</p>
 		<ul>
 			<li><code>waybar</code>: barra de estado.</li>
@@ -133,7 +132,7 @@
 			<li><code>swaync</code>: servicio de notificaciones.</li>
 			<li><code>swaybg</code>: fondo de pantalla.</li>
 			<li><code>swayidle</code>: bloqueo o suspensión por inactividad.</li>
-			<li><code>alacritty</code>, <code>kitty</code> o otra terminal compatible con Wayland.</li>
+			<li><code>alacritty</code>, <code>kitty</code> u otra terminal compatible con Wayland.</li>
 		</ul>
 
 		<p>
@@ -141,24 +140,66 @@
 			comprobar que la sesión funciona y añadir componentes según tus necesidades.
 		</p>
 
+		<h2>Polkit y las solicitudes de permisos</h2>
+		<p>
+			<code>polkit</code> permite que aplicaciones de tu sesión soliciten autorización para realizar acciones
+			administrativas sin ejecutar todo el escritorio como <code>root</code>. Puede intervenir, por ejemplo, al
+			montar unidades extraíbles o cambiar ciertos ajustes de red y energía. Para que aparezca el diálogo donde
+			introduces tu contraseña, también necesitas un agente gráfico de autenticación; instalar solo Polkit no
+			inicia ese diálogo.
+		</p>
+		<p>
+			En Artix puedes instalar Polkit y <code>hyprpolkitagent</code>, un agente gráfico de autenticación para
+			Wayland:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S polkit hyprpolkitagent</code></pre>
+		<p>
+			Comprueba que el ejecutable esté disponible:
+		</p>
+		<pre><code class="language-bash">command -v hyprpolkitagent</code></pre>
+		<p>
+			Inicia el agente cada vez que entres en Niri agregando esta línea a
+			<code>~/.config/niri/config.kdl</code>:
+		</p>
+		<pre><code class="language-kdl">spawn-at-startup "hyprpolkitagent"</code></pre>
+		<p>
+			El agente debe ejecutarse dentro de la sesión gráfica del usuario. Polkit se comunica con el bus de sistema
+			de D-Bus, así que este también debe estar activo en Artix; un bus de sesión creado con
+			<code>dbus-run-session</code> no lo sustituye. No inicies Niri como <code>root</code>.
+		</p>
+
+		<h2>Fuentes necesarias</h2>
+		<p>
+			Para mostrar correctamente los textos en Niri, instala fuentes y Fontconfig desde los repositorios de Artix.
+			Este ejemplo utiliza las fuentes Noto:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S noto-fonts fontconfig</code></pre>
+		<p>
+			Puedes instalar otras fuentes según tus preferencias; mantener <code>fontconfig</code> instalado permite que
+			las aplicaciones encuentren y utilicen las fuentes disponibles.
+		</p>
+
 		<h2>Iniciar Niri</h2>
 		<p>
-			Hay dos formas principales de iniciar Niri. La primera es desde un gestor de inicio de sesión gráfico, como
-			LightDM o SDDM. La segunda es desde una terminal virtual sin gestor gráfico.
+			En Artix puedes iniciar Niri desde un gestor de inicio de sesión gráfico instalado en tu sistema o desde una
+			TTY. En ambos casos, la sesión debe tener D-Bus y <code>XDG_RUNTIME_DIR</code> disponibles; recuerda que
+			Artix permite elegir distintos sistemas de inicio y la preparación de la sesión depende de esa elección.
 		</p>
 
 		<h3>Desde un gestor de inicio de sesión gráfico</h3>
 		<p>
-			Cierra la sesión actual, abre el menú de sesiones disponibles y selecciona <strong>Niri</strong>. El gestor
-			se encargará de iniciar el entorno gráfico, preparar el entorno del usuario y crear la sesión D-Bus.
+			Cierra la sesión actual, abre el menú de sesiones disponibles y selecciona <strong>Niri</strong>. En Artix,
+			el gestor puede iniciar el compositor desde su entrada de sesión, pero comprueba que D-Bus y
+			<code>XDG_RUNTIME_DIR</code> estén configurados correctamente para tu usuario.
 		</p>
 
 		<pre><code class="language-bash">ls /usr/share/wayland-sessions</code></pre>
 
 		<p>
-			Si aparece una entrada llamada <code>niri.desktop</code>, el paquete se encontró correctamente. Si no
-			aparece, revisa si tu distribución instaló el archivo de sesión en otra ruta o si debes instalar el paquete
-			correspondiente a la entrada de escritorio.
+			Si aparece una entrada llamada <code>niri.desktop</code>, selecciónala para iniciar la sesión. Si no
+			aparece,
+			comprueba con <code>pacman -Ql niri</code> si el paquete incluye ese archivo. También puedes iniciar Niri
+			desde una TTY siguiendo los pasos de abajo.
 		</p>
 
 		<p>
@@ -176,47 +217,33 @@
 		<pre><code class="language-bash">whoami</code></pre>
 
 		<p>
-			Cuando el sistema ya administra una sesión D-Bus activa y las variables necesarias están configuradas,
-			puedes iniciarlo así:
+			Si tu sesión de Artix ya proporciona D-Bus, inicia el compositor con:
 		</p>
-
 		<pre><code class="language-bash">niri --session</code></pre>
 
 		<p>
-			En una instalación mínima o con runit, puede ser necesario crear una sesión D-Bus específica para el proceso
-			de Niri. En ese caso ejecutamos:
+			Si lo inicias desde una TTY y no tienes una sesión D-Bus activa, puedes crear una para Niri con:
 		</p>
-
 		<pre><code class="language-bash">dbus-run-session niri --session</code></pre>
-
 		<p>
-			<code>dbus-run-session</code> crea una sesión D-Bus temporal para el usuario y mantiene el entorno
-			disponible mientras Niri está activo. <code>niri --session</code> indica a Niri que inicia como sesión de
-			escritorio. Esta forma es útil cuando no existe otro administrador de sesiones que prepare automáticamente
-			D-Bus y <code>XDG_RUNTIME_DIR</code>.
+			<code>dbus-run-session</code> crea un bus D-Bus temporal para el proceso; no configura por sí solo
+			<code>XDG_RUNTIME_DIR</code>. En Artix, asegúrate de que el sistema de inicio y las herramientas de sesión
+			que elegiste —por ejemplo, elogind o turnstile si los tienes instalados— proporcionen las variables y
+			permisos necesarios para tu usuario.
 		</p>
 
-		<p>
-			Algunas distribuciones usan herramientas adicionales como <code>elogind</code> o <code>turnstile</code>. Si
-			esas herramientas ya proporcionan una sesión de usuario funcional, puedes probar primero
-			<code>niri --session</code>. Si la sesión no inicia servicios como notificaciones, Portales o PipeWire,
-			prueba <code>dbus-run-session niri --session</code>.
-		</p>
-
-		<h3>Elegir el método adecuado</h3>
+		<h3>Qué comando usar en Artix</h3>
 		<ul>
-			<li><strong>Gestor gráfico instalado:</strong> selecciona Niri desde el menú de sesiones.</li>
-			<li><strong>Runit y terminal virtual sin administrador de sesión:</strong> usa
-				<code>dbus-run-session niri --session</code>.
-			</li>
-			<li><strong>Elogind o turnstile ya configurados:</strong> prueba primero <code>niri --session</code>.</li>
+			<li><strong>Gestor gráfico:</strong> selecciona la sesión Niri si aparece en el menú.</li>
+			<li><strong>TTY con D-Bus disponible:</strong> inicia con <code>niri --session</code>.</li>
+			<li><strong>TTY sin una sesión D-Bus:</strong> inicia con <code>dbus-run-session niri --session</code>.</li>
 		</ul>
 
-		<h3>Iniciar Niri automaticamnete desde ttty</h3>
+		<h3>Iniciar Niri automáticamente desde una TTY</h3>
 		<p>
-			Si inicias Niri atraves de tty sin un gestor grafico y quieres que inicie automaticamnete al iniciar tu
-			sesion tienes que configurar esto en el archivo de configuración de tu shell solo hay que agregar el
-			siguiente bloque y listo automaticamete al iniciar sesion en tu usuario iniciara Niri.
+			Si usas Artix sin gestor gráfico y quieres iniciar Niri al entrar en la primera TTY, puedes añadir este
+			bloque al archivo de inicio de sesión de tu shell. El ejemplo asume que utilizas <code>tty1</code> y que
+			<code>dbus-run-session</code> está instalado:
 		</p>
 		<pre><code class="language-bash">if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
     exec dbus-run-session niri --session
@@ -333,9 +360,10 @@ spawn-at-startup "swaybg" "-i" "/ruta/al/fondo.jpg"</code></pre>
 
 		<h2>Sonido, pantalla y notificaciones</h2>
 		<p>
-			Niri no sustituye todas las herramientas del escritorio. El sonido puede gestionarse mediante
-			<code>PipeWire</code> y <code>WirePlumber</code>, mientras que el control del brillo depende de herramientas
-			como <code>brightnessctl</code> o los controles incluidos en tu distribución.
+			Niri no sustituye todas las herramientas del escritorio. En Artix puedes gestionar el sonido con
+			<code>PipeWire</code> y <code>WirePlumber</code>, y controlar el brillo con herramientas como
+			<code>brightnessctl</code>. Instala los paquetes que necesites desde los repositorios habilitados con
+			<code>pacman</code>.
 		</p>
 		<p>
 			Las notificaciones pueden mostrarse con un servicio como <code>swaync</code> Para que aparezcan cuando una
@@ -363,8 +391,9 @@ Alt+Print { screenshot-window; }</code></pre>
 		<pre><code class="language-bash">ls /usr/share/wayland-sessions
 cat /usr/share/wayland-sessions/niri.desktop</code></pre>
 		<p>
-			Si el archivo no existe, revisa el paquete instalado o consulta si tu distribución crea una entrada con otro
-			nombre. Reiniciar el gestor de inicio también puede ser necesario para que detecte nuevas sesiones.
+			Si el archivo no existe, revisa la lista de archivos del paquete con <code>pacman -Ql niri</code>. Si usas
+			un gestor gráfico en Artix, reinícialo para que vuelva a buscar sesiones disponibles; también puedes iniciar
+			Niri desde una TTY.
 		</p>
 
 		<h3>Pantalla negra al iniciar</h3>
@@ -400,15 +429,13 @@ niri --version</code></pre>
 		</p>
 		<pre><code class="language-bash">command -v xwayland-satellite</code></pre>
 		<p>
-			Si no devuelve una ruta, instala el paquete desde los repositorios de tu distribución. En Arch o Artix
-			puedes probar:
+			Si no devuelve una ruta, comprueba si el paquete está disponible en los repositorios habilitados en Artix:
 		</p>
-		<pre><code class="language-bash">sudo pacman -S xwayland-satellite</code></pre>
+		<pre><code class="language-bash">pacman -Ss xwayland-satellite</code></pre>
 		<p>
-			Algunas distribuciones integran XWayland de otra forma o empaquetan esta dependencia junto con Niri.
-			Consulta la documentación de tu paquete antes de añadir una configuración manual: en versiones actuales no
-			suele ser necesario arrancar <code>xwayland-satellite</code> a mano ni definir <code>DISPLAY</code>
-			manualmente.
+			Si aparece en los resultados, instálalo con <code>sudo pacman -S xwayland-satellite</code>. Después,
+			reinicia Niri y comprueba de nuevo. Normalmente no es necesario iniciar
+			<code>xwayland-satellite</code> manualmente ni definir <code>DISPLAY</code> a mano.
 		</p>
 
 		<h4>Comprobar el entorno de la sesión</h4>
@@ -447,9 +474,9 @@ DISPLAY=:0</code></pre>
 		<pre><code class="language-bash">command -v xwayland-satellite
 niri --version</code></pre>
 		<p>
-			Si el comando no devuelve una ruta, puede faltar la integración XWayland o el paquete puede llamarse de
-			forma distinta en tu distribución. Consulta primero el paquete instalado y su documentación antes de añadir
-			una configuración manual.
+			Si el comando no devuelve una ruta, puede faltar <code>xwayland-satellite</code> en tu instalación de Artix.
+			Comprueba los paquetes disponibles con <code>pacman -Ss xwayland-satellite</code> antes de añadir una
+			configuración manual.
 		</p>
 		<p>
 			Después de hacer cambios, reinicia Niri y vuelve a comprobar las variables desde una terminal nueva. Si una
@@ -476,9 +503,9 @@ niri --version</code></pre>
 		<pre><code class="language-bash">QT_QPA_PLATFORM=wayland nombre-de-la-aplicacion</code></pre>
 		<p>
 			Esta forma aplica la variable solo a ese proceso. Si Qt informa que no encuentra el plugin de Wayland,
-			instala el paquete correspondiente de Qt Wayland para la versión usada por la aplicación —por ejemplo,
-			<code>qt5-wayland</code> o <code>qt6-wayland</code> en Arch/Artix—, o vuelve a iniciarla sin forzar el
-			backend para que use su opción predeterminada.
+			comprueba qué paquete de Qt Wayland corresponde a la aplicación y está disponible en los repositorios de
+			Artix —por ejemplo, <code>qt5-wayland</code> o <code>qt6-wayland</code>—, o vuelve a iniciarla sin forzar
+			el backend para que use su opción predeterminada.
 		</p>
 		<p>
 			Las aplicaciones basadas en Electron pueden ofrecer una opción como <code>--ozone-platform=wayland</code>,
@@ -495,18 +522,14 @@ niri --version</code></pre>
 		<h4>Cuando fallan los selectores de archivos o compartir pantalla</h4>
 		<p>
 			Si la aplicación abre, pero no funciona el selector de archivos, la captura o compartir pantalla, puede
-			faltar o no estar configurado <code>xdg-desktop-portal</code> esto lo
-			explico <a href="../../guias/linux/preparing_linux_for_graphical.html">mas a detalle aqui</a>. Eso es
-			distinto de que la aplicación no sea compatible con Wayland: los portales proporcionan servicios que las
-			aplicaciones solicitan a la sesión gráfica.
+			faltar <code>xdg-desktop-portal</code> o un backend. Los portales ofrecen servicios que las aplicaciones
+			solicitan a la sesión gráfica; no son un requisito para que una aplicación sea compatible con Wayland.
 		</p>
 		<p>
-			SI tienes Arch/Artix, revisa que tengas instalado <code>xdg-desktop-portal</code> y un backend adecuado,
-			como <code>xdg-desktop-portal-gtk</code>. La captura o transmisión de pantalla puede requerir además un
-			backend
-			que implemente esa función, por ejemplo <code>xdg-desktop-portal-gnome</code>. La disponibilidad depende de
-			los paquetes y la configuración de tu distribución. En sistemas sin systemd, comprueba también cómo se
-			inician los portales en tu sesión; no asumas que se activarán automáticamente.
+			En Artix, comprueba si tienes instalado <code>xdg-desktop-portal</code> y un backend adecuado, como
+			<code>xdg-desktop-portal-gtk</code>, usando los repositorios habilitados. Como Artix no utiliza systemd,
+			verifica también que el portal se inicie correctamente dentro de tu sesión gráfica; el método depende del
+			sistema de inicio y de la configuración de D-Bus que tengas.
 		</p>
 
 		<h4>Pasos rápidos para diagnosticarlo</h4>
@@ -531,14 +554,14 @@ niri --version</code></pre>
 
 		<h2>Para terminar</h2>
 		<p>
-			Niri ofrece una forma distinta de organizar las ventanas al combinar un flujo basado en columnas con las
-			características modernas de Wayland. La instalación inicial puede ser sencilla, pero una configuración
-			cómoda requiere ajustar la terminal, los atajos, la barra, las notificaciones y los programas que deben
-			iniciar con la sesión.
+			Niri ofrece en Artix una forma distinta de organizar las ventanas mediante columnas desplazables. Además de
+			configurar la terminal, los atajos y las aplicaciones del escritorio, ten presente que el inicio de la
+			sesión
+			depende de cómo tengas configurados D-Bus y el sistema de inicio elegido en Artix.
 		</p>
 		<p>
-			Lo recomendable es probar primero la configuración predeterminada, cambiar pocas opciones a la vez y
-			conservar una copia funcional antes de personalizar completamente el escritorio.
+			Empieza con la configuración predeterminada, cambia pocas opciones a la vez y conserva una copia funcional
+			antes de personalizar completamente el escritorio.
 		</p>
 
 
