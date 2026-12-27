@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Topologías de red · 0bedev</title>
+	<meta name="description" content="Guía de topologías físicas y lógicas: punto a punto, estrella, bus, anillo, malla, árbol y diseños híbridos.">
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="03-topologias-de-red">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>03. Topologías de red</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			La <strong>topología</strong> describe la disposición y las relaciones de conexión entre los dispositivos
+			de una red. Se representa con diagramas para entender caminos, dependencias y posibles puntos de falla.
+			Una topología no indica por sí sola qué velocidad tiene la red ni qué protocolo utiliza.
+		</p>
+
+		<h2>Topología física y lógica</h2>
+		<p>
+			La <strong>topología física</strong> muestra dónde están los equipos y cómo están conectados físicamente.
+			La <strong>topología lógica</strong> describe cómo se comunican y cómo circulan los datos. No siempre
+			coinciden: varios equipos pueden estar conectados físicamente a un switch, mientras su comunicación lógica
+			se organiza en segmentos o redes virtuales distintos.
+		</p>
+
+		<h2>Punto a punto</h2>
+		<p>
+			En una conexión <strong>punto a punto</strong>, un enlace une directamente dos extremos. Es fácil de
+			entender y aparece en enlaces entre routers, equipos o sedes. Si el enlace falla y no existe un camino
+			alternativo, esos extremos pierden esa vía de comunicación.
+		</p>
+
+		<h2>Estrella</h2>
+		<p>
+			En una <strong>estrella</strong>, cada dispositivo se conecta a un punto central, como un switch o un punto
+			de acceso. Facilita agregar equipos y aislar una falla en un cable individual. El punto central es una
+			dependencia: si falla, puede afectar a los equipos conectados a él.
+		</p>
+
+		<h2>Bus</h2>
+		<p>
+			En un <strong>bus</strong>, varios equipos comparten un medio principal. Las primeras redes Ethernet usaban
+			segmentos coaxiales con esta forma. Una falla en el medio o una terminación incorrecta podía afectar a todo
+			el segmento. No es la disposición típica de las LAN Ethernet actuales, aunque algunos buses siguen
+			existiendo en automatización y otros ámbitos.
+		</p>
+
+		<h2>Anillo</h2>
+		<p>
+			En un <strong>anillo</strong>, cada nodo se conecta con sus vecinos formando un circuito. Los datos pueden
+			recorrer el anillo en una dirección o en ambas, según la tecnología. Una falla puede interrumpir el circuito
+			si no hay redundancia; algunos diseños añaden caminos de reserva para recuperarse.
+		</p>
+
+		<h2>Malla</h2>
+		<p>
+			En una <strong>malla completa</strong>, cada nodo tiene un enlace directo con todos los demás. En una
+			<strong>malla parcial</strong>, solo algunos enlaces se duplican. Los caminos alternativos pueden aumentar
+			la disponibilidad, pero también elevan el costo, la complejidad y la cantidad de enlaces que hay que
+			administrar. Las redes Wi-Fi mesh suelen usar varios puntos de acceso para extender cobertura; el detalle
+			de sus enlaces depende del sistema.
+		</p>
+
+		<h2>Árbol e híbrida</h2>
+		<p>
+			Una topología de <strong>árbol</strong> organiza segmentos en niveles, como ramas unidas a una raíz. Una
+			red <strong>híbrida</strong> combina varias formas. En redes grandes es normal encontrar una combinación:
+			estrellas dentro de edificios, enlaces punto a punto entre edificios y rutas redundantes entre centros.
+		</p>
+
+		<h2>Topología y puntos de falla</h2>
+		<p>
+			Al dibujar una red, conviene preguntar: ¿qué ocurre si se corta este cable?, ¿qué equipos dependen de este
+			switch?, ¿existe otro camino? Un enlace redundante solo ayuda si la configuración puede usarlo y no comparte
+			la misma causa de falla. También hay que evitar bucles de capa 2 no controlados; protocolos como STP se
+			estudian más adelante.
+		</p>
+
+		<h2>Ejemplo de una red doméstica</h2>
+		<p>
+			Una computadora conectada por Ethernet y varios teléfonos conectados por Wi-Fi suelen llegar a un equipo
+			central. El dibujo físico puede parecer una estrella. Sin embargo, ese equipo puede incluir switch, router
+			y punto de acceso, y la topología lógica dependerá de su configuración. El diagrama es un modelo útil, no
+			siempre una descripción completa de cada función interna.
+		</p>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

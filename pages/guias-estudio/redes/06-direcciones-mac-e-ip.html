@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Direcciones MAC e IP · 0bedev</title>
+	<meta name="description" content="Diferencias entre direcciones MAC e IP, sus ámbitos de uso y cómo cooperan al enviar datos por una red.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="06-direcciones-mac-e-ip">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>06. Direcciones MAC e IP</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Para enviar datos, la red necesita identificar tanto los destinos dentro de un enlace local como los
+			destinos entre redes. Las direcciones <strong>MAC</strong> y <strong>IP</strong> resuelven necesidades
+			distintas y suelen aparecer juntas en una comunicación.
+		</p>
+
+		<h2>Qué es una dirección MAC</h2>
+		<p>
+			Una dirección MAC es un identificador utilizado por tecnologías de enlace, como Ethernet y Wi-Fi. En
+			Ethernet suele representarse como seis pares hexadecimales, por ejemplo <code>00:1A:2B:3C:4D:5E</code>.
+			La trama local incluye direcciones MAC de origen y destino para que el enlace entregue la información
+			al siguiente dispositivo.
+		</p>
+		<p>
+			A menudo se dice que la MAC identifica «la tarjeta», pero no conviene tratarla como identidad permanente
+			de una persona o equipo. Los sistemas modernos pueden usar direcciones aleatorias o privadas en Wi-Fi;
+			una MAC también puede cambiarse por software y su significado se limita al contexto de la red local.
+		</p>
+
+		<h2>Qué es una dirección IP</h2>
+		<p>
+			Una dirección IP identifica una interfaz dentro de una red IP y permite encaminar paquetes entre redes.
+			Existen IPv4 e IPv6. Una interfaz puede tener varias direcciones, y una dirección puede cambiar al cambiar
+			de red o de configuración. IP es direccionamiento lógico: no describe necesariamente la ubicación física
+			ni una identidad fija del usuario.
+		</p>
+
+		<h2>La diferencia principal</h2>
+		<ul>
+			<li>La dirección MAC se usa para entregar tramas en el enlace local.</li>
+			<li>La dirección IP permite identificar redes y encaminar paquetes a través de routers.</li>
+			<li>La MAC suele cambiar en cada salto de enlace; las direcciones IP normalmente identifican los extremos
+				del paquete a lo largo del recorrido, pero NAT u otras funciones pueden modificarlas.</li>
+			<li>Conocer una MAC no permite alcanzar directamente un equipo que está en otra red.</li>
+		</ul>
+
+		<h2>Cómo trabajan juntas</h2>
+		<p>
+			Supongamos que una computadora envía un paquete IP a un servidor fuera de la red local. La computadora
+			mantiene la IP de destino del servidor en el paquete, pero la trama Ethernet local se dirige a la MAC del
+			router, su puerta de enlace. El router recibe esa trama, examina el paquete IP y crea otra trama para el
+			siguiente enlace. En cada enlace cambia la información MAC de la trama.
+		</p>
+		<p>
+			Si el destino IP está en la misma red local, la trama se entrega a la MAC del dispositivo de destino. En
+			IPv4, ARP ayuda a encontrar esa MAC a partir de una IP local; IPv6 usa Neighbor Discovery, no ARP.
+		</p>
+
+		<h2>Cómo consultarlas en Linux</h2>
+		<p>Estos comandos solo muestran información de las interfaces y direcciones:</p>
+		<pre><code class="language-bash">ip link show
+ip address show</code></pre>
+		<p>
+			En la salida de <code>ip link</code>, <code>link/ether</code> suele mostrar una MAC Ethernet y
+			<code>link/loopback</code> la dirección especial de la interfaz loopback. <code>ip address</code> muestra
+			las direcciones IP asignadas. Los nombres de interfaz pueden ser <code>enp3s0</code>, <code>wlp2s0</code>
+			o similares; varían entre equipos.
+		</p>
+
+		<h2>Errores comunes</h2>
+		<ul>
+			<li>Creer que la MAC sirve para enrutar tráfico por Internet: los routers encaminan paquetes IP.</li>
+			<li>Creer que una MAC es un identificador secreto o permanente: puede ser visible en el enlace y también
+				puede aleatorizarse o modificarse.</li>
+			<li>Confundir la IP privada de un equipo con la dirección pública que observa un servicio de Internet.</li>
+		</ul>
+		<p>El siguiente paso es estudiar cómo se agrupan los bits de una dirección IP y qué representan sus versiones.</p>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

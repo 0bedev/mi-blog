@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>DNS: resolución de nombres · 0bedev</title>
+	<meta name="description" content="Cómo funciona DNS, qué hacen los resolvers y servidores autoritativos, y cómo consultar registros con dig.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="12-dns-resolucion-de-nombres">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>12. DNS: resolución de nombres</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Las personas suelen recordar nombres como <code>example.com</code>, mientras que la comunicación IP
+			necesita direcciones. El <strong>Sistema de Nombres de Dominio</strong> (DNS) es un sistema distribuido
+			que permite consultar información asociada a nombres de dominio. No es simplemente «una lista mundial
+			que traduce nombres a IP»; almacena distintos tipos de registros y está organizado jerárquicamente.
+		</p>
+
+		<h2>Resolver y servidor autoritativo</h2>
+		<ul>
+			<li>Un <strong>stub resolver</strong> es el componente del sistema operativo o aplicación que inicia la consulta.</li>
+			<li>Un <strong>resolver recursivo</strong> busca la respuesta por cuenta del cliente y normalmente mantiene caché.</li>
+			<li>Un <strong>servidor autoritativo</strong> publica respuestas oficiales para una zona DNS que administra.</li>
+		</ul>
+		<p>
+			Si el resolver recursivo no tiene la respuesta en caché, puede consultar la jerarquía DNS: servidores
+			raíz, servidores del dominio de nivel superior (como <code>.com</code>) y servidores autoritativos del
+			dominio. El cliente normalmente pregunta a su resolver configurado, no recorre toda la jerarquía por sí
+			mismo.
+		</p>
+
+		<h2>Registros DNS comunes</h2>
+		<ul>
+			<li><strong>A:</strong> asocia un nombre con una dirección IPv4.</li>
+			<li><strong>AAAA:</strong> asocia un nombre con una dirección IPv6.</li>
+			<li><strong>CNAME:</strong> crea un alias hacia otro nombre canónico; no contiene directamente una IP.</li>
+			<li><strong>MX:</strong> indica servidores de correo para un dominio.</li>
+			<li><strong>TXT:</strong> almacena texto usado por distintos servicios, por ejemplo validaciones y políticas.</li>
+			<li><strong>NS:</strong> identifica servidores de nombres de una zona.</li>
+			<li><strong>PTR:</strong> se usa para consultas inversas desde una dirección hacia un nombre, cuando existe el registro.</li>
+		</ul>
+
+		<h2>Caché y TTL</h2>
+		<p>
+			Las respuestas pueden guardarse temporalmente para reducir consultas y acelerar respuestas. El registro
+			incluye un <strong>TTL</strong> (<em>Time To Live</em>) que indica cuánto tiempo puede conservarse en
+			caché. Por eso un cambio DNS puede tardar en verse de forma uniforme: distintas cachés pueden conservar
+			respuestas antiguas hasta que expire su TTL.
+		</p>
+		<p>
+			DNS no sustituye al enrutamiento. Obtener una IP solo resuelve una parte del problema; todavía hacen falta
+			una ruta, conectividad, un servicio escuchando y permisos adecuados.
+		</p>
+
+		<h2>Consultar DNS en Linux</h2>
+		<p>Con <code>dig</code> puedes consultar tipos de registro específicos:</p>
+		<pre><code class="language-bash">dig example.com A
+dig example.com AAAA
+dig example.com MX</code></pre>
+		<p>
+			En la respuesta, la sección <code>ANSWER</code> contiene los registros recibidos. Para una vista breve
+			puedes usar <code>dig +noall +answer example.com A</code>. Si no tienes <code>dig</code>,
+			<code>getent hosts example.com</code> consulta la resolución configurada en el sistema, que puede incluir
+			además de DNS otras fuentes definidas en NSS.
+		</p>
+		<p>
+			Una consulta que especifica un servidor DNS, por ejemplo <code>dig @1.1.1.1 example.com</code>, prueba
+			específicamente ese servidor y puede no seguir el resolver configurado por tu sistema o red.
+		</p>
+
+		<h2>DNS tradicional y privacidad</h2>
+		<p>
+			Las consultas DNS tradicionales suelen usar UDP o TCP en el puerto 53. Hay mecanismos cifrados, como DNS
+			sobre TLS y DNS sobre HTTPS, pero cifrar el tramo hasta el resolver no significa automáticamente que toda
+			la resolución sea anónima o que el resolver no vea los nombres consultados. También pueden existir filtros,
+			respuestas manipuladas o políticas de red.
+		</p>
+
+		<h2>Si un nombre no resuelve</h2>
+		<ul>
+			<li>Comprueba si el problema afecta a un solo nombre o a todos.</li>
+			<li>Revisa qué resolvers tiene configurado el sistema y si puede alcanzarlos.</li>
+			<li>Compara la respuesta de DNS con una prueba de conectividad a una IP, teniendo en cuenta firewall y rutas.</li>
+			<li>No asumas que una IP obtenida garantiza que el servidor web esté disponible.</li>
+		</ul>
+
+		<h2>Referencias para profundizar</h2>
+		<ul>
+			<li><a href="https://www.rfc-editor.org/rfc/rfc1034">RFC 1034: conceptos y facilidades de DNS</a>.</li>
+			<li><a href="https://www.rfc-editor.org/rfc/rfc1035">RFC 1035: implementación y especificación de DNS</a>.</li>
+		</ul>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Direcciones IPv4 e IPv6 · 0bedev</title>
+	<meta name="description" content="Formato y usos de las direcciones IPv4 e IPv6, direcciones privadas, públicas, loopback y link-local.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="07-direcciones-ipv4-e-ipv6">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>07. Direcciones IPv4 e IPv6</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			El protocolo IP permite identificar interfaces y enviar paquetes entre redes. Hay dos versiones
+			principales: <strong>IPv4</strong> e <strong>IPv6</strong>. No son dos formas de escribir la misma dirección:
+			usan espacios de direcciones distintos y una red puede ofrecer una, la otra o ambas (dual stack).
+		</p>
+
+		<h2>IPv4: cuatro octetos</h2>
+		<p>
+			IPv4 tiene direcciones de 32 bits, que suelen escribirse como cuatro números decimales separados por
+			puntos. Cada número representa un octeto y va de 0 a 255. Por ejemplo, <code>192.168.1.25</code>.
+			La dirección por sí sola no indica qué parte identifica la red: también se necesita un prefijo, que
+			estudiaremos en el artículo de subredes.
+		</p>
+		<h3>Direcciones privadas IPv4</h3>
+		<p>
+			RFC 1918 reserva tres bloques para redes privadas que no se anuncian directamente como destinos en la
+			Internet pública:
+		</p>
+		<ul>
+			<li><code>10.0.0.0/8</code></li>
+			<li><code>172.16.0.0/12</code>, desde 172.16.0.0 hasta 172.31.255.255</li>
+			<li><code>192.168.0.0/16</code></li>
+		</ul>
+		<p>
+			Que una dirección sea privada no la protege por sí misma: el firewall, el aislamiento de la red y los
+			servicios activos siguen siendo importantes. Para que un equipo con una IP privada acceda a destinos
+			públicos, suele usarse traducción de direcciones en el router.
+		</p>
+
+		<h2>Direcciones especiales de IPv4</h2>
+		<ul>
+			<li><code>127.0.0.1</code> es una dirección de loopback; el bloque <code>127.0.0.0/8</code> se reserva
+				para ese propósito.</li>
+			<li><code>169.254.0.0/16</code> es link-local. Algunos sistemas se asignan una dirección de ese bloque
+				cuando no obtienen configuración normal, pero su presencia no prueba por sí sola cuál es la falla.</li>
+			<li><code>0.0.0.0</code> tiene usos especiales según el contexto; no es una dirección de host normal para
+				comunicarse en una LAN.</li>
+		</ul>
+
+		<h2>IPv6: un espacio mucho mayor</h2>
+		<p>
+			IPv6 usa direcciones de 128 bits, escritas en grupos hexadecimales separados por dos puntos, por ejemplo
+			<code>2001:db8:1234:1::25</code>. El bloque <code>2001:db8::/32</code> está reservado para ejemplos y
+			documentación; no debe usarse como dirección global real.
+		</p>
+		<p>
+			Se pueden quitar ceros iniciales de cada grupo y comprimir una sola secuencia continua de grupos cero con
+			<code>::</code>. Solo se puede usar <code>::</code> una vez en una dirección, porque de lo contrario no
+			se sabría cuántos grupos se omitieron. Por ejemplo,
+			<code>2001:0db8:0000:0000:0000:0000:0000:0025</code> se abrevia como
+			<code>2001:db8::25</code>.
+		</p>
+
+		<h2>Tipos comunes de dirección IPv6</h2>
+		<ul>
+			<li><strong>Global unicast:</strong> direccionamiento global asignado para comunicación entre redes,
+				sujeto a políticas de encaminamiento y firewall.</li>
+			<li><strong>Link-local:</strong> direcciones del bloque <code>fe80::/10</code>, usadas en el enlace local.
+				No se encaminan por routers como destinos globales.</li>
+			<li><strong>Loopback:</strong> <code>::1</code>, el equivalente funcional de <code>127.0.0.1</code>.</li>
+			<li><strong>Unique local:</strong> bloque <code>fc00::/7</code>, pensado para uso local; en la práctica,
+				se suele generar aleatoriamente un prefijo del subbloque <code>fd00::/8</code>.</li>
+		</ul>
+		<p>
+			IPv6 también admite autoconfiguración sin estado (SLAAC) y puede convivir con DHCPv6. IPv6 no necesita
+			NAT para ampliar el espacio de direcciones; aun así, se requieren firewalls y políticas de seguridad.
+		</p>
+
+		<h2>IPv4 e IPv6 en la misma red</h2>
+		<p>
+			En una configuración dual stack, una interfaz puede tener direcciones IPv4 e IPv6 y las aplicaciones
+			pueden usar cualquiera según disponibilidad y resolución DNS. Tener una dirección IPv6 no garantiza por
+			sí solo que haya conectividad IPv6 hasta el destino.
+		</p>
+		<pre><code class="language-bash">ip -4 address show
+ip -6 address show</code></pre>
+
+		<h2>Referencias para profundizar</h2>
+		<ul>
+			<li><a href="https://www.rfc-editor.org/rfc/rfc791">RFC 791: Internet Protocol (IPv4)</a>.</li>
+			<li><a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918: direcciones privadas IPv4</a>.</li>
+			<li><a href="https://www.rfc-editor.org/rfc/rfc8200">RFC 8200: IPv6</a>.</li>
+		</ul>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Diagnóstico de red en Linux · 0bedev</title>
+	<meta name="description"
+		content="Guía práctica de comandos de solo consulta para revisar interfaces, direcciones IP, rutas, vecinos, DNS, sockets y servicios en Linux.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) { }
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="guias-estudio" data-category="redes" data-post="15-diagnostico-de-red-en-linux">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>15. Diagnóstico de red en Linux</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Cuando una conexión falla, cambiar configuraciones al azar dificulta encontrar la causa. Esta guía reúne
+			comandos de <strong>consulta</strong> para observar la red en Linux de forma progresiva. Los nombres de
+			interfaces y la disponibilidad de herramientas dependen de la distribución y los paquetes instalados.
+		</p>
+		<p>
+			Los ejemplos no modifican la configuración. Evita ejecutar comandos de cambio como administrador si no
+			sabes qué hacen, especialmente en una conexión remota: podrías perder el acceso al equipo.
+		</p>
+
+		<h2>1. Revisa las interfaces y el enlace</h2>
+		<pre><code class="language-bash">ip -br link
+ip link show</code></pre>
+		<p>
+			<code>ip link</code> muestra interfaces y su estado administrativo. En Ethernet, <code>LOWER_UP</code>
+			suele indicar que el enlace físico está activo. En Wi-Fi, estar administrativamente activo no significa
+			necesariamente que esté asociado a un punto de acceso. Loopback (<code>lo</code>) es una interfaz especial
+			local y no representa una conexión física.
+		</p>
+
+		<h2>2. Comprueba las direcciones</h2>
+		<pre><code class="language-bash">ip -br address
+ip -4 address show
+ip -6 address show</code></pre>
+		<p>
+			Comprueba si la interfaz tiene dirección y prefijo. Busca direcciones IPv4 o IPv6 esperadas, pero recuerda
+			que varias direcciones por interfaz pueden ser normales. Una dirección <code>169.254.x.x</code> puede
+			indicar autoconfiguración link-local IPv4; no revela por sí sola por qué no funcionó otra configuración.
+		</p>
+
+		<h2>3. Mira las rutas</h2>
+		<pre><code class="language-bash">ip route
+ip -6 route
+ip route get 1.1.1.1</code></pre>
+		<p>
+			Comprueba si hay ruta hacia la red local y una ruta predeterminada adecuada. <code>ip route get</code>
+			consulta qué decisión tomaría el sistema para ese destino; no envía paquetes y no confirma que la ruta
+			funcione de extremo a extremo.
+		</p>
+
+		<h2>4. Examina vecinos locales</h2>
+		<pre><code class="language-bash">ip neigh show</code></pre>
+		<p>
+			La tabla muestra asociaciones de vecinos locales, por ejemplo IP y MAC en IPv4. Un estado incompleto o
+			fallido puede apuntar a un problema local, pero interprétalo junto con la interfaz, prefijo y destino.
+			IPv6 también aparece en la tabla de vecinos mediante NDP.
+		</p>
+
+		<h2>5. Comprueba la resolución de nombres</h2>
+		<pre><code class="language-bash">getent hosts example.com
+dig +noall +answer example.com A</code></pre>
+		<p>
+			<code>getent</code> usa el sistema de resolución configurado y puede consultar distintas fuentes. Si
+			<code>dig</code> no está instalado, quizá debas instalar el paquete de herramientas DNS de tu distribución.
+			En sistemas con systemd-resolved, <code>resolvectl status</code> muestra el estado del resolver; ese
+			comando no está disponible en todos los sistemas.
+		</p>
+
+		<h2>6. Prueba conectividad con cuidado</h2>
+		<pre><code class="language-bash">ping -c 4 192.168.1.1
+ping -c 4 1.1.1.1
+curl -I --max-time 10 https://example.com</code></pre>
+		<p>
+			Sustituye <code>192.168.1.1</code> por la puerta de enlace real de tu red. <code>ping</code> prueba
+			ICMP Echo; un firewall puede bloquearlo, así que la falta de respuesta no demuestra que el host esté
+			apagado. <code>curl</code> prueba una solicitud HTTP(S) y puede revelar problemas de DNS, TCP/TLS o de
+			la aplicación, pero un código HTTP de error sigue demostrando que hubo respuesta HTTP.
+		</p>
+		<p>
+			Para ver saltos intermedios puedes usar <code>tracepath</code> o <code>traceroute</code> si están
+			instalados. Algunos routers no responden a las sondas, por lo que los asteriscos o saltos ausentes no
+			significan siempre una interrupción del tráfico normal.
+		</p>
+
+		<h2>7. Comprueba servicios locales</h2>
+		<pre><code class="language-bash">ss -lntup</code></pre>
+		<p>
+			<code>ss</code> muestra sockets; con las opciones del ejemplo lista TCP/UDP en escucha y procesos cuando
+			los permisos lo permiten. Un servicio que no está escuchando no aceptará conexiones en ese equipo. Un
+			servicio en escucha local todavía puede estar bloqueado por firewall o no ser accesible desde otra red.
+		</p>
+
+		<h2>Un orden práctico para investigar</h2>
+		<ol>
+			<li>Define exactamente qué falla: una aplicación, un nombre, un equipo o toda la conexión.</li>
+			<li>Comprueba enlace y asociación; después dirección IP y prefijo.</li>
+			<li>Revisa ruta y puerta de enlace.</li>
+			<li>Separa un problema DNS de uno de conectividad IP.</li>
+			<li>Comprueba el transporte, el firewall y si el servicio está escuchando.</li>
+			<li>Anota resultados y cambia una sola variable por vez.</li>
+		</ol>
+		<p>
+			Los comandos muestran síntomas, no siempre causas definitivas. Comparar con otro dispositivo o una red
+			conocida puede ayudar a localizar si el problema está en el equipo, el router, el proveedor o el servicio.
+		</p>
+
+		<h2>Documentación de los comandos</h2>
+		<ul>
+			<li><a href="https://man7.org/linux/man-pages/man8/ip.8.html">Manual de <code>ip(8)</code></a>.</li>
+			<li><a href="https://man7.org/linux/man-pages/man8/ss.8.html">Manual de <code>ss(8)</code></a>.</li>
+			<li><a href="https://man7.org/linux/man-pages/man8/ping.8.html">Manual de <code>ping(8)</code></a>.</li>
+			<li><a href="https://linux.die.net/man/1/dig">Manual de <code>dig(1)</code></a>.</li>
+		</ul>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>

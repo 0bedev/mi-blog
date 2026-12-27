@@ -161,7 +161,8 @@ pacman -Ql niri</code></pre>
 			Inicia el agente cada vez que entres en Niri agregando esta línea a
 			<code>~/.config/niri/config.kdl</code>:
 		</p>
-		<pre><code class="language-kdl">spawn-at-startup "hyprpolkitagent"</code></pre>
+		<pre><code class="language-kdl">spawn-at-startup "/usr/lib/hyprpolkitagent/hyprpolkitagent"
+</code></pre>
 		<p>
 			El agente debe ejecutarse dentro de la sesión gráfica del usuario. Polkit se comunica con el bus de sistema
 			de D-Bus, así que este también debe estar activo en Artix; un bus de sesión creado con

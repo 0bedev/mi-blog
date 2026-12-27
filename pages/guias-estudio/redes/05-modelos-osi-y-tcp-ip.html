@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Los modelos OSI y TCP/IP · 0bedev</title>
+	<meta name="description" content="Explicación de las capas OSI y TCP/IP, sus funciones, unidades de datos y encapsulación con ejemplos.">
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="05-modelos-osi-y-tcp-ip">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>05. Los modelos OSI y TCP/IP</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Una comunicación de red requiere muchas funciones: una aplicación genera datos, una red local los
+			transporta y los routers pueden reenviarlos a otras redes. Los <strong>modelos por capas</strong> agrupan
+			estas funciones para poder estudiarlas y diagnosticar problemas sin mezclar todos los detalles.
+		</p>
+		<p>
+			Las capas son una forma de organizar conceptos y protocolos; no son necesariamente módulos físicos separados
+			ni una descripción exacta de cada implementación.
+		</p>
+
+		<h2>Qué aporta el diseño por capas</h2>
+		<ul>
+			<li><strong>Divide un problema:</strong> cada capa se ocupa de un grupo de tareas.</li>
+			<li><strong>Permite interoperar:</strong> distintas tecnologías pueden trabajar juntas si respetan los
+				protocolos y las interfaces acordados.</li>
+			<li><strong>Ayuda a diagnosticar:</strong> se puede comprobar desde el enlace local hasta la aplicación.</li>
+		</ul>
+		<p>
+			La independencia no es absoluta: las decisiones de una capa pueden afectar a otras. MTU, latencia,
+			seguridad y configuración son ejemplos de detalles que cruzan varias capas.
+		</p>
+
+		<h2>Las siete capas OSI</h2>
+		<ol>
+			<li><strong>Física:</strong> señales, conectores, frecuencias y transmisión de bits por el medio.</li>
+			<li><strong>Enlace de datos:</strong> entrega dentro de un enlace local, tramas y acceso al medio; Ethernet
+				y Wi-Fi son familias de tecnologías que abarcan funciones de enlace y físicas.</li>
+			<li><strong>Red:</strong> direccionamiento lógico y encaminamiento entre redes; IP es el ejemplo principal.</li>
+			<li><strong>Transporte:</strong> comunicación entre procesos, puertos y funciones como fiabilidad o control
+				de flujo; TCP y UDP son ejemplos.</li>
+			<li><strong>Sesión:</strong> organiza diálogos o sesiones entre aplicaciones.</li>
+			<li><strong>Presentación:</strong> representa, codifica, comprime o cifra datos según el contexto.</li>
+			<li><strong>Aplicación:</strong> protocolos y servicios que usan las aplicaciones, como HTTP, DNS y SMTP.</li>
+		</ol>
+		<p>
+			OSI es un modelo de referencia. En las redes reales las funciones de sesión y presentación no siempre
+			aparecen como capas separadas, y muchas tecnologías abarcan más de una responsabilidad.
+		</p>
+
+		<h2>Capas del modelo TCP/IP</h2>
+		<p>
+			El modelo TCP/IP organiza la arquitectura de protocolos que se usa en Internet. Una representación común
+			tiene cuatro capas:
+		</p>
+		<ol>
+			<li><strong>Acceso a la red:</strong> tecnologías del enlace local y medio, como Ethernet y Wi-Fi.</li>
+			<li><strong>Internet:</strong> direccionamiento y reenvío de paquetes IP entre redes.</li>
+			<li><strong>Transporte:</strong> comunicación entre procesos mediante TCP, UDP u otros protocolos.</li>
+			<li><strong>Aplicación:</strong> protocolos que usan las aplicaciones, por ejemplo DNS, HTTP, SSH o SMTP.</li>
+		</ol>
+		<p>
+			Algunos libros separan acceso a la red en enlace y física, y muestran cinco capas. Es una variante didáctica
+			compatible con las mismas ideas.
+		</p>
+
+		<h2>Relación aproximada entre modelos</h2>
+		<table>
+			<thead><tr><th>OSI</th><th>TCP/IP (4 capas)</th><th>Ejemplos</th></tr></thead>
+			<tbody>
+				<tr><td>Aplicación, presentación y sesión</td><td>Aplicación</td><td>HTTP, DNS, formatos y cifrado de aplicaciones</td></tr>
+				<tr><td>Transporte</td><td>Transporte</td><td>TCP, UDP</td></tr>
+				<tr><td>Red</td><td>Internet</td><td>IPv4, IPv6, routers</td></tr>
+				<tr><td>Enlace y física</td><td>Acceso a la red</td><td>Ethernet, Wi-Fi, cobre, fibra y radio</td></tr>
+			</tbody>
+		</table>
+		<p>
+			La tabla es una correspondencia aproximada, no una traducción perfecta. Por ejemplo, TLS se implementa
+			entre aplicaciones y transporte, pero se suele describir asociado a la seguridad de la capa de aplicación.
+		</p>
+
+		<h2>Encapsulación y unidades de datos</h2>
+		<p>
+			Al enviar información, cada capa añade datos de control que necesita su protocolo. Se llama
+			<strong>encapsulación</strong>. En un ejemplo simplificado, los datos de aplicación se convierten en un
+			segmento TCP o datagrama UDP; este se transporta en un paquete IP y luego en una trama de enlace. El medio
+			transmite señales que representan bits.
+		</p>
+		<p>
+			Los nombres no son universales: «paquete» a veces se usa genéricamente y «segmento» suele reservarse para
+			TCP, mientras que UDP usa «datagrama». Lo esencial es que cada capa añade información y la capa equivalente
+			del receptor la interpreta durante la desencapsulación.
+		</p>
+
+		<h2>Un ejemplo al abrir una web</h2>
+		<ol>
+			<li>El navegador utiliza HTTP para solicitar un recurso.</li>
+			<li>TCP u otro transporte lleva los datos de la aplicación usando puertos.</li>
+			<li>IP permite dirigir paquetes hacia la dirección del servidor y entre redes.</li>
+			<li>Ethernet o Wi-Fi entrega cada tramo local al siguiente equipo.</li>
+			<li>La interfaz transmite las señales por el medio físico o inalámbrico.</li>
+		</ol>
+		<p>
+			En el camino pueden intervenir muchos routers y enlaces distintos. Cada router procesa información de
+			red y genera una nueva trama para el siguiente enlace; las direcciones de enlace cambian por tramo,
+			mientras las direcciones IP identifican los extremos del paquete, salvo transformaciones como NAT.
+		</p>
+
+		<h2>Usar las capas para investigar fallas</h2>
+		<p>
+			Si una página no carga, puedes comprobar primero si la interfaz está activa y tiene enlace; después revisar
+			la dirección IP y la ruta; luego probar la resolución DNS y la conexión al servicio. No siempre se debe
+			investigar estrictamente de abajo hacia arriba, pero separar responsabilidades evita asumir que todo
+			«problema de Internet» tiene la misma causa.
+		</p>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

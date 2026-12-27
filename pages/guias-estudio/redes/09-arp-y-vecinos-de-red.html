@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>ARP y la resolución de direcciones · 0bedev</title>
+	<meta name="description" content="Cómo ARP encuentra la dirección MAC del siguiente dispositivo en una LAN IPv4 y qué papel cumple la caché de vecinos.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="09-arp-y-vecinos-de-red">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>09. ARP y la resolución de direcciones</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			En IPv4, una computadora puede conocer la IP del siguiente destino y todavía necesitar su dirección MAC
+			para construir una trama Ethernet. <strong>ARP</strong> (<em>Address Resolution Protocol</em>) resuelve
+			una dirección IPv4 local a una dirección de enlace en el mismo segmento.
+		</p>
+
+		<h2>ARP resuelve el siguiente salto local</h2>
+		<p>
+			ARP no descubre la MAC de cualquier equipo de Internet. Si el destino IP está en otra red, el host busca
+			la MAC de su puerta de enlace local. El paquete IP conserva la dirección IP del destino remoto, mientras
+			la trama Ethernet se dirige al router del enlace actual.
+		</p>
+
+		<h2>Cómo funciona una consulta ARP</h2>
+		<ol>
+			<li>El host determina que necesita enviar una trama a una IP del enlace local y consulta su caché ARP.</li>
+			<li>Si no encuentra una entrada válida, transmite una solicitud ARP de difusión: «¿quién tiene esta IP?».</li>
+			<li>El equipo que posee esa IP responde con su dirección MAC, normalmente mediante una respuesta unicast.</li>
+			<li>El solicitante guarda temporalmente la asociación y envía la trama a esa MAC.</li>
+		</ol>
+		<p>
+			La difusión ARP solo llega al dominio de difusión local; un router normal no reenvía esa trama a otra
+			subred. Por eso el host necesita resolver la MAC de su router para alcanzar destinos remotos.
+		</p>
+
+		<h2>Caché o tabla de vecinos</h2>
+		<p>
+			Los equipos conservan asociaciones IP-MAC durante un tiempo para no preguntar en cada paquete. La entrada
+			puede caducar o cambiar. En Linux, el subsistema de vecinos incluye información de resolución de capa de
+			enlace para IPv4 e IPv6.
+		</p>
+		<pre><code class="language-bash">ip neigh show</code></pre>
+		<p>
+			Una entrada puede mostrar estados como <code>REACHABLE</code>, <code>STALE</code> o <code>FAILED</code>.
+			El significado exacto depende del estado y del momento; <code>STALE</code> no quiere decir necesariamente
+			que la comunicación esté rota, solo que la alcanzabilidad debe confirmarse de nuevo cuando se use.
+		</p>
+
+		<h2>ARP y seguridad</h2>
+		<p>
+			ARP fue diseñado para funcionar en una LAN y no autentica criptográficamente las respuestas. En una red
+			local no confiable, un atacante podría intentar falsificar asociaciones (ARP spoofing o poisoning) y
+			redirigir tráfico. Las defensas dependen de la infraestructura: segmentación, controles de switch,
+			cifrado de extremo a extremo y supervisión. No confíes en una MAC como prueba de identidad.
+		</p>
+
+		<h2>IPv6 usa Neighbor Discovery</h2>
+		<p>
+			IPv6 no usa ARP. Utiliza <strong>Neighbor Discovery Protocol (NDP)</strong>, parte de ICMPv6, para resolver
+			vecinos y realizar otras tareas del enlace. NDP usa mensajes y direcciones multicast de IPv6; bloquear
+			ICMPv6 indiscriminadamente puede romper funciones necesarias para IPv6.
+		</p>
+
+		<h2>Qué revisar si falla la comunicación local</h2>
+		<ul>
+			<li>Confirma que ambos equipos tienen direcciones y prefijos compatibles.</li>
+			<li>Comprueba que están en el mismo segmento/VLAN si esperas que se comuniquen directamente.</li>
+			<li>Revisa la tabla de vecinos con <code>ip neigh</code> y el estado de la interfaz con <code>ip link</code>.</li>
+			<li>Considera que un firewall de host puede bloquear el servicio aunque la resolución ARP funcione.</li>
+		</ul>
+
+		<h2>Referencia para profundizar</h2>
+		<p><a href="https://www.rfc-editor.org/rfc/rfc826">RFC 826: An Ethernet Address Resolution Protocol</a>.</p>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

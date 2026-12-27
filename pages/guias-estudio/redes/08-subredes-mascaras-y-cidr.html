@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Subredes, máscaras y CIDR · 0bedev</title>
+	<meta name="description" content="Aprende a leer prefijos CIDR y máscaras IPv4, identificar la red y calcular rangos básicos de direcciones.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="08-subredes-mascaras-y-cidr">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>08. Subredes, máscaras y CIDR</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Una dirección IPv4 contiene 32 bits, pero para decidir si un destino está en la misma red también hace
+			falta saber cuántos bits corresponden al prefijo de red. El prefijo se escribe con una barra, por ejemplo
+			<code>/24</code>; esta notación se llama <strong>CIDR</strong>.
+		</p>
+
+		<h2>Bits de red y bits de host</h2>
+		<p>
+			El prefijo indica cuántos bits, empezando por la izquierda, describen la red. Los bits restantes identifican
+			una dirección dentro de esa subred. En <code>192.168.1.25/24</code>, los primeros 24 bits son el prefijo
+			(<code>192.168.1</code>) y quedan 8 bits para el espacio de direcciones de host.
+		</p>
+
+		<h2>Máscara decimal</h2>
+		<p>
+			En IPv4, el prefijo también puede escribirse como una máscara. <code>/24</code> equivale a
+			<code>255.255.255.0</code>: en binario, los primeros 24 bits son unos y los últimos 8 son ceros.
+			<code>/16</code> equivale a <code>255.255.0.0</code>, y <code>/25</code> a
+			<code>255.255.255.128</code>.
+		</p>
+
+		<h2>Ejemplo: una subred /24</h2>
+		<p>
+			Tomemos <code>192.168.1.25/24</code>. La subred es <code>192.168.1.0/24</code>. En la convención IPv4
+			tradicional, <code>192.168.1.0</code> representa la dirección de red y
+			<code>192.168.1.255</code> la dirección de difusión (broadcast). Las direcciones entre ellas suelen
+			asignarse a interfaces: de <code>192.168.1.1</code> a <code>192.168.1.254</code>.
+		</p>
+		<p>
+			Un equipo con <code>192.168.1.80/24</code> considera local a <code>192.168.1.200</code>, pero no a
+			<code>192.168.2.10</code>. El segundo destino está en otra subred, por lo que normalmente se envía al router.
+		</p>
+
+		<h2>Ejemplo: dividir un /24 en dos /25</h2>
+		<p>
+			<code>192.168.1.0/24</code> puede dividirse en dos subredes de 128 direcciones cada una:
+		</p>
+		<ul>
+			<li><code>192.168.1.0/25</code>: abarca desde .0 hasta .127; en la convención tradicional, .0 es red
+				y .127 broadcast, con .1–.126 para hosts.</li>
+			<li><code>192.168.1.128/25</code>: abarca desde .128 hasta .255; .128 es red y .255 broadcast,
+				con .129–.254 para hosts.</li>
+		</ul>
+		<p>
+			En el cálculo tradicional, una subred con <em>h</em> bits de host tiene <code>2^h</code> direcciones y,
+			para la mayoría de las subredes IPv4, se restan las direcciones de red y broadcast para estimar hosts
+			asignables. No apliques esta regla sin contexto: <code>/31</code> se usa en enlaces punto a punto según
+			RFC 3021, y <code>/32</code> representa una sola dirección.
+		</p>
+
+		<h2>Cómo decide un host si el destino es local</h2>
+		<p>
+			El equipo aplica su prefijo a su dirección y a la dirección de destino para determinar si comparten
+			la misma subred. Si sí, intenta resolver la dirección de enlace del destino directamente. Si no, entrega
+			el paquete a una ruta, normalmente la puerta de enlace predeterminada. Esta decisión depende de una
+			configuración correcta de IP, prefijo y rutas.
+		</p>
+
+		<h2>IPv6 también usa prefijos</h2>
+		<p>
+			CIDR también se usa con IPv6. Es habitual ver una interfaz con una dirección de 128 bits y un prefijo,
+			por ejemplo una dirección de ejemplo <code>2001:db8:abcd:12::20/64</code>. En IPv6, <code>/64</code>
+			es común en LAN, pero existen otros tamaños de prefijo según el uso; no se debe asumir que siempre es /64.
+		</p>
+
+		<h2>Consultar la configuración</h2>
+		<pre><code class="language-bash">ip -4 address show
+ip route</code></pre>
+		<p>
+			La salida de <code>ip address</code> suele mostrar el prefijo junto a cada dirección. Para una comprobación
+			manual puedes usar una calculadora de subredes, pero conviene aprender a interpretar prefijo, red,
+			broadcast y rango para detectar errores de configuración.
+		</p>
+
+		<h2>Referencias para profundizar</h2>
+		<ul>
+			<li><a href="https://www.rfc-editor.org/rfc/rfc4632">RFC 4632: Classless Inter-domain Routing (CIDR)</a>.</li>
+			<li><a href="https://www.rfc-editor.org/rfc/rfc3021">RFC 3021: uso de /31 en enlaces punto a punto</a>.</li>
+		</ul>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

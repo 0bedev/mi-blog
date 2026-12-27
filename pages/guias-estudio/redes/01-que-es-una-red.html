@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>¿Qué es una red informática? · 0bedev</title>
+	<meta name="description" content="Introducción a las redes: nodos, enlaces, medios, protocolos, intercambio de datos y diferencia entre una red local e Internet.">
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="01-que-es-una-red">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>01. ¿Qué es una red informática?</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Una <strong>red informática</strong> es un conjunto de dispositivos conectados que intercambian información
+			mediante reglas comunes. Según su propósito y configuración, también pueden compartir recursos: una
+			impresora, archivos, una conexión a Internet o el acceso a una aplicación.
+		</p>
+		<p>
+			La palabra «conectados» no significa necesariamente «unidos por un cable». Dos dispositivos pueden
+			comunicarse por cobre, fibra óptica, radio (por ejemplo Wi-Fi o Bluetooth) u otros medios. Lo importante
+			es que exista un camino de comunicación y que ambos extremos puedan entender los datos que reciben.
+		</p>
+
+		<h2>Los elementos de una comunicación</h2>
+		<ul>
+			<li><strong>Nodo:</strong> cualquier dispositivo que participa en la red. Puede ser un equipo final
+				(computadora, teléfono, impresora o servidor) o un equipo intermedio (switch o router).</li>
+			<li><strong>Enlace:</strong> conexión entre nodos. Puede ser un tramo de cable o un enlace inalámbrico.</li>
+			<li><strong>Medio:</strong> el soporte por el que viaja la señal: cobre, fibra o el espacio radioeléctrico.</li>
+			<li><strong>Protocolo:</strong> conjunto de reglas sobre el formato y el intercambio de mensajes. IP, TCP,
+				DNS y HTTP son ejemplos con responsabilidades distintas.</li>
+			<li><strong>Servicio:</strong> función que una aplicación ofrece a otros equipos, como servir una página
+				web o compartir archivos.</li>
+		</ul>
+		<p>
+			Un equipo que inicia o recibe una comunicación suele llamarse <strong>host</strong> o dispositivo final.
+			Los equipos intermedios transportan o controlan el tráfico entre hosts. Estos nombres describen papeles:
+			un mismo dispositivo puede cumplir varios según el contexto.
+		</p>
+
+		<h2>¿Para qué sirve una red?</h2>
+		<p>Las redes permiten, por ejemplo:</p>
+		<ul>
+			<li>Compartir recursos cercanos, como una impresora o un almacenamiento conectado a la red.</li>
+			<li>Acceder a servicios que ejecuta otro equipo, como una página web o una base de datos.</li>
+			<li>Comunicar personas y aplicaciones mediante mensajes, llamadas o videoconferencias.</li>
+			<li>Administrar dispositivos y transferir información sin tener que mover físicamente un medio de un equipo a otro.</li>
+		</ul>
+		<p>
+			Una red no hace que los recursos sean públicos automáticamente. Los permisos, las cuentas, el firewall y
+			la configuración del servicio determinan quién puede acceder a ellos.
+		</p>
+
+		<h2>Red local e Internet no son lo mismo</h2>
+		<p>
+			Una <strong>red local</strong> conecta dispositivos dentro de un espacio o una organización, como una casa,
+			una escuela o una oficina. <strong>Internet</strong> es una interconexión mundial de muchas redes que
+			acuerdan comunicarse usando protocolos comunes, especialmente la familia IP.
+		</p>
+		<p>
+			Una red local puede funcionar sin salida a Internet. Por ejemplo, una computadora todavía podría acceder
+			a una impresora local cuando falla el enlace con el proveedor. A la inversa, tener acceso a Internet no
+			significa que todos los dispositivos conectados sean visibles o accesibles entre sí: los routers,
+			firewalls y permisos pueden limitar las comunicaciones.
+		</p>
+
+		<h2>Ejemplo: abrir una página web desde casa</h2>
+		<ol>
+			<li>El teléfono o la computadora se conecta por Wi-Fi o Ethernet a la red doméstica.</li>
+			<li>El dispositivo necesita saber a qué dirección IP corresponde el nombre del sitio; normalmente pregunta a DNS.</li>
+			<li>Envía tráfico a través de la red local. Si el destino no está en la misma red, lo entrega al router, su
+				<strong>puerta de enlace</strong>.</li>
+			<li>El router y otros equipos intermedios reenvían el tráfico hacia otras redes hasta alcanzar el servicio.</li>
+			<li>El servidor responde y los datos regresan por la red hasta el dispositivo que los solicitó.</li>
+		</ol>
+		<p>
+			Este resumen omite detalles que estudiaremos por separado. Sirve para recordar que una tarea cotidiana
+			depende de varias piezas: enlace, direccionamiento, resolución de nombres, transporte, aplicación y rutas.
+		</p>
+
+		<h2>Ideas clave</h2>
+		<ul>
+			<li>Una red permite que dispositivos intercambien datos; no es solo «tener Wi-Fi».</li>
+			<li>Los datos necesitan un medio, un camino y protocolos compatibles.</li>
+			<li>Los dispositivos intermedios conectan segmentos o redes y pueden controlar el tráfico.</li>
+			<li>Internet es una red de redes; una red local puede funcionar sin Internet.</li>
+		</ul>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

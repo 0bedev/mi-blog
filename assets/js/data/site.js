@@ -39,14 +39,25 @@ export const SITE = {
 			},
 
 			{
-				id: "guias",
-				title: "Guías",
+				id: "guias-practicas",
+				title: "Guías prácticas",
 				icon: "☷",
-				description: "Procedimientos y referencias.",
+				description: "Procedimientos y referencias paso a paso.",
 				categories:
 					[
 						{ slug: "android", title: "Android" },
 						{ slug: "linux", title: "Linux" },
+					]
+			},
+
+			{
+				id: "guias-estudio",
+				title: "Guías de estudio",
+				icon: "◎",
+				description: "Rutas de aprendizaje organizadas por pasos.",
+				categories:
+					[
+						{ slug: "redes", title: "Guía de redes" },
 					]
 			},
 		],
@@ -68,7 +79,7 @@ export const POSTS =
 		},
 
 		{
-			section: "guias", category: "android", slug: "android-studio",
+			section: "guias-practicas", category: "android", slug: "android-studio",
 			title: "Android Studio New Project", description: "Entender la estructura de un proyecto.",
 			date: "2026-10-31", tags: ["poo", "programacion", "android"]
 		},
@@ -77,6 +88,82 @@ export const POSTS =
 			section: "documentacion", category: "linux", slug: "cfdisk",
 			title: "cfdisk", description: "Documentacion de la herramienta cfdisk",
 			date: "2026-12-17", tags: ["terminal", "linux"]
+		},
+
+		{
+			section: "guias-estudio", category: "redes", slug: "01-que-es-una-red",
+			title: "01. ¿Qué es una red informática?", description: "Conceptos iniciales: dispositivos, conexiones, datos y diferencia entre una red e Internet.",
+			date: "2026-12-26", tags: ["redes", "fundamentos"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "02-tipos-de-redes",
+			title: "02. Tipos de redes según su alcance", description: "PAN, LAN, WLAN, MAN y WAN: cómo se agrupan las redes y qué significan estas siglas.",
+			date: "2026-12-26", tags: ["redes", "LAN", "WAN"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "03-topologias-de-red",
+			title: "03. Topologías de red", description: "Las formas físicas y lógicas en que se conectan los dispositivos de una red.",
+			date: "2026-12-26", tags: ["redes", "topología"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "04-componentes-de-una-red",
+			title: "04. Componentes básicos de una red", description: "Qué hacen las tarjetas de red, switches, routers, puntos de acceso y otros equipos.",
+			date: "2026-12-26", tags: ["redes", "hardware"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "05-modelos-osi-y-tcp-ip",
+			title: "05. Los modelos OSI y TCP/IP", description: "Una forma ordenada de entender las funciones que intervienen al comunicar dispositivos.",
+			date: "2026-12-26", tags: ["redes", "protocolos", "OSI"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "06-direcciones-mac-e-ip",
+			title: "06. Direcciones MAC e IP", description: "Qué identifica cada dirección y por qué las redes necesitan ambas.",
+			date: "2026-12-26", tags: ["redes", "MAC", "IP"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "07-direcciones-ipv4-e-ipv6",
+			title: "07. Direcciones IPv4 e IPv6", description: "Formato, usos y diferencias entre las dos versiones del protocolo IP.",
+			date: "2026-12-26", tags: ["redes", "IPv4", "IPv6"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "08-subredes-mascaras-y-cidr",
+			title: "08. Subredes, máscaras y CIDR", description: "Cómo interpretar prefijos, calcular redes IPv4 sencillas y distinguir direcciones locales.",
+			date: "2026-12-26", tags: ["redes", "subredes", "CIDR"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "09-arp-y-vecinos-de-red",
+			title: "09. ARP y la resolución de direcciones", description: "Cómo un equipo descubre la dirección MAC del siguiente dispositivo en una LAN IPv4.",
+			date: "2026-12-26", tags: ["redes", "ARP", "Ethernet"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "10-puerta-de-enlace-y-enrutamiento",
+			title: "10. Puerta de enlace y enrutamiento", description: "Cómo se reenvían paquetes entre redes y cómo leer las rutas básicas en Linux.",
+			date: "2026-12-26", tags: ["redes", "routing", "IP"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "11-dhcp-configuracion-automatica",
+			title: "11. DHCP: configuración automática", description: "Cómo un cliente obtiene una dirección IP y otros parámetros de red.",
+			date: "2026-12-26", tags: ["redes", "DHCP", "IPv4"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "12-dns-resolucion-de-nombres",
+			title: "12. DNS: resolución de nombres", description: "Cómo se consultan los registros DNS para encontrar servicios por su nombre.",
+			date: "2026-12-26", tags: ["redes", "DNS", "Internet"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "13-tcp-udp-y-puertos",
+			title: "13. TCP, UDP y puertos", description: "Cómo el transporte comunica procesos y permite que múltiples servicios compartan una dirección IP.",
+			date: "2026-12-26", tags: ["redes", "TCP", "UDP"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "14-nat-y-firewall",
+			title: "14. NAT y firewall", description: "Diferencias entre traducir direcciones y filtrar tráfico, con ejemplos de redes domésticas.",
+			date: "2026-12-26", tags: ["redes", "NAT", "seguridad"]
+		},
+		{
+			section: "guias-estudio", category: "redes", slug: "15-diagnostico-de-red-en-linux",
+			title: "15. Diagnóstico de red en Linux", description: "Comandos seguros para revisar interfaces, direcciones, rutas, DNS y conectividad.",
+			date: "2026-12-26", tags: ["redes", "Linux", "diagnóstico"]
 		},
 
 		{
@@ -92,7 +179,7 @@ export const POSTS =
 		},
 
 		{
-			section: "guias", category: "linux", slug: "preparing_artix_for_graphical",
+			section: "guias-practicas", category: "linux", slug: "preparing_artix_for_graphical",
 			title: "Preparar Artix Linux para un entorno gráfico", description: "Preparar una instalación base de artix y revisar drivers antes de instalar un entorno gráfico.",
 			date: "2026-12-18", tags: ["terminal", "linux", "hardware"]
 		},

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>DHCP: configuración automática · 0bedev</title>
+	<meta name="description" content="Cómo DHCP asigna direcciones IPv4 y entrega máscara, puerta de enlace, DNS y otros parámetros mediante una concesión.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="11-dhcp-configuracion-automatica">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>11. DHCP: configuración automática</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Para comunicarse en una red IP, un equipo necesita parámetros como dirección, prefijo y, normalmente,
+			una ruta y servidores DNS. <strong>DHCP</strong> (<em>Dynamic Host Configuration Protocol</em>) permite
+			entregar gran parte de esa configuración automáticamente.
+		</p>
+
+		<h2>Cliente, servidor y concesión</h2>
+		<p>
+			El <strong>cliente DHCP</strong> solicita configuración; el <strong>servidor DHCP</strong> administra un
+			conjunto de direcciones y ofrece parámetros. Una dirección normalmente se presta por un periodo llamado
+			<strong>concesión</strong> (<em>lease</em>). El cliente intenta renovar la concesión antes de que expire.
+			Una dirección obtenida por DHCP puede cambiar; no es necesariamente una dirección fija.
+		</p>
+
+		<h2>El intercambio DORA en DHCPv4</h2>
+		<p>El proceso inicial suele resumirse con las cuatro etapas <strong>DORA</strong>:</p>
+		<ol>
+			<li><strong>Discover:</strong> el cliente busca servidores DHCP disponibles. Al principio todavía puede
+				no tener una dirección IPv4 usable y transmite una solicitud local.</li>
+			<li><strong>Offer:</strong> un servidor ofrece una dirección y parámetros.</li>
+			<li><strong>Request:</strong> el cliente solicita la oferta elegida.</li>
+			<li><strong>Acknowledge:</strong> el servidor confirma la concesión y su duración.</li>
+		</ol>
+		<p>
+			En DHCPv4 se usan UDP, normalmente puerto 68 para el cliente y 67 para el servidor. Si el servidor está
+			fuera de la subred, un agente relay puede reenviar solicitudes entre redes; los routers no reenvían por
+			defecto la difusión local.
+		</p>
+
+		<h2>Qué información puede entregar</h2>
+		<ul>
+			<li>Dirección IPv4 y máscara o prefijo.</li>
+			<li>Puerta de enlace predeterminada.</li>
+			<li>Direcciones de servidores DNS y dominio de búsqueda.</li>
+			<li>Duración de la concesión y otros parámetros dependientes de la red.</li>
+		</ul>
+		<p>
+			DHCP informa qué configuración usar; no garantiza que el router, el servidor DNS o Internet estén
+			funcionando. Una concesión válida puede coexistir con una falla posterior en otro componente.
+		</p>
+
+		<h2>Reserva y dirección estática</h2>
+		<p>
+			Una <strong>reserva DHCP</strong> configura el servidor para ofrecer siempre la misma dirección a un cliente
+			identificado según la política del servidor. Una dirección <strong>estática</strong> se configura
+			manualmente en el dispositivo. Si se administra una IP fija dentro del rango DHCP sin coordinarla con el
+			servidor, puede haber conflictos de direcciones.
+		</p>
+		<p>
+			La identificación de clientes puede basarse en una MAC u otro identificador. Como algunos equipos usan
+			MAC aleatoria por red, una reserva vinculada a una MAC puede dejar de coincidir si cambia esa identidad.
+		</p>
+
+		<h2>DHCP e IPv6</h2>
+		<p>
+			DHCPv6 existe, pero IPv6 también puede configurarse mediante SLAAC a partir de anuncios de router. Una red
+			puede combinar SLAAC y DHCPv6 para distintas funciones. Los detalles de IPv6 no son una copia exacta de
+			DORA de DHCPv4.
+		</p>
+
+		<h2>Seguridad y fallas habituales</h2>
+		<ul>
+			<li>Un servidor DHCP no autorizado podría entregar una puerta de enlace o DNS maliciosos.</li>
+			<li>Un rango agotado puede impedir que nuevos clientes reciban concesiones.</li>
+			<li>Dos dispositivos con la misma IP pueden causar conectividad intermitente.</li>
+			<li>Una VLAN equivocada o un relay ausente puede impedir que el cliente alcance al servidor.</li>
+		</ul>
+		<p>
+			En redes administradas se pueden usar segmentación y controles de switch, como DHCP snooping, según la
+			infraestructura. En casa, primero revisa si el dispositivo recibió dirección, prefijo, ruta y DNS; los
+			comandos de diagnóstico se explican en el artículo final.
+		</p>
+
+		<h2>Referencia para profundizar</h2>
+		<p><a href="https://www.rfc-editor.org/rfc/rfc2131">RFC 2131: Dynamic Host Configuration Protocol</a>.</p>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

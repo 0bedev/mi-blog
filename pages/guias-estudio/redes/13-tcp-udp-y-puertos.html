@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>TCP, UDP y puertos · 0bedev</title>
+	<meta name="description" content="Diferencias entre TCP y UDP, cómo funcionan los puertos y cómo se identifican las aplicaciones de red.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="13-tcp-udp-y-puertos">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>13. TCP, UDP y puertos</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			IP entrega paquetes entre interfaces y redes, pero una computadora puede ejecutar muchas aplicaciones a
+			la vez. La capa de <strong>transporte</strong> ayuda a comunicar procesos mediante números de puerto y
+			define comportamientos distintos según el protocolo usado.
+		</p>
+
+		<h2>Qué es un puerto</h2>
+		<p>
+			Un puerto es un número de 16 bits asociado a un protocolo de transporte, por lo que sus valores van de 0
+			a 65535. El puerto de destino permite que el sistema entregue los datos a un servicio; el puerto de origen
+			suele ser elegido temporalmente por el cliente. TCP y UDP tienen espacios de puertos independientes: TCP
+			443 y UDP 443 no son el mismo endpoint.
+		</p>
+		<p>
+			La combinación de direcciones IP, protocolo y puertos permite distinguir comunicaciones. En TCP suele
+			identificarse una conexión por cuatro valores (IP y puerto de origen y destino) más el protocolo; para UDP
+			se habla de flujos o sockets según la implementación.
+		</p>
+
+		<h2>Rangos de puertos</h2>
+		<p>IANA agrupa los puertos en rangos de referencia:</p>
+		<ul>
+			<li><strong>0–1023:</strong> puertos de sistema o bien conocidos, como HTTP 80, HTTPS 443 y DNS 53.</li>
+			<li><strong>1024–49151:</strong> puertos de usuario o registrados.</li>
+			<li><strong>49152–65535:</strong> puertos dinámicos o privados, usados comúnmente como puertos de origen temporales.</li>
+		</ul>
+		<p>
+			La asignación de IANA no obliga a que una aplicación use un puerto determinado ni demuestra que un servicio
+			esté activo. Un puerto solo acepta conexiones si un programa está escuchando y las reglas de red lo permiten.
+		</p>
+
+		<h2>TCP: flujo fiable y ordenado</h2>
+		<p>
+			<strong>TCP</strong> establece una conexión lógica y ofrece un flujo de bytes fiable y ordenado. Usa
+			confirmaciones y retransmisiones para recuperar datos perdidos, y mecanismos de control de flujo y
+			congestión. La apertura típica usa el intercambio SYN, SYN-ACK y ACK, conocido como <em>three-way
+			handshake</em>.
+		</p>
+		<p>
+			TCP no conserva límites entre mensajes de la aplicación: una escritura puede recibirse en varias lecturas
+			(o varias escrituras en una lectura). La aplicación debe definir su propio formato. TCP garantiza el
+			transporte de bytes durante la conexión, no que el servidor procese correctamente una operación.
+		</p>
+
+		<h2>UDP: datagramas simples</h2>
+		<p>
+			<strong>UDP</strong> envía datagramas sin establecer una conexión como TCP. Tiene menos funciones integradas:
+			no garantiza entrega, orden ni ausencia de duplicados. Una aplicación puede añadir las funciones que
+			necesite. UDP es útil cuando la aplicación valora baja latencia, gestiona sus propias retransmisiones o
+			usa comunicaciones de consulta y respuesta.
+		</p>
+		<p>
+			UDP no siempre es «más rápido» en cualquier situación. El resultado depende de la aplicación, la red y
+			la cantidad de control que requiera el intercambio. QUIC, por ejemplo, usa UDP como transporte subyacente
+			y añade sus propios mecanismos de fiabilidad y seguridad.
+		</p>
+
+		<h2>Servicios y puertos conocidos</h2>
+		<ul>
+			<li>HTTP suele usar TCP 80; HTTPS suele usar TCP 443.</li>
+			<li>HTTP/3 usa QUIC sobre UDP 443.</li>
+			<li>DNS usa normalmente UDP 53 y también TCP 53 en diversos casos.</li>
+			<li>SSH suele usar TCP 22.</li>
+		</ul>
+		<p>
+			Son valores convencionales, no reglas universales: los servicios pueden configurarse en otros puertos.
+			Además, un firewall puede permitir un puerto y bloquear otro.
+		</p>
+
+		<h2>Consultar sockets en Linux</h2>
+		<pre><code class="language-bash">ss -lnt
+ss -lnu</code></pre>
+		<p>
+			El primer comando muestra sockets TCP en escucha y el segundo sockets UDP. Añadir opciones como
+			<code>-p</code> intenta mostrar el proceso asociado y puede requerir privilegios para ver todos los
+			procesos. Que un puerto aparezca en escucha local no demuestra que sea accesible desde Internet.
+		</p>
+
+		<h2>Referencia para profundizar</h2>
+		<ul>
+			<li><a href="https://www.rfc-editor.org/rfc/rfc9293">RFC 9293: Transmission Control Protocol (TCP)</a>.</li>
+			<li><a href="https://www.rfc-editor.org/rfc/rfc768">RFC 768: User Datagram Protocol (UDP)</a>.</li>
+			<li><a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml">Registro de puertos de IANA</a>.</li>
+		</ul>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>NAT y firewall · 0bedev</title>
+	<meta name="description" content="Diferencias entre NAT y firewall, cómo funciona el NAT doméstico y qué implica el reenvío de puertos.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="14-nat-y-firewall">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>14. NAT y firewall</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			En una red doméstica es común que varios equipos con direcciones privadas compartan una conexión IPv4.
+			Para ello, el router puede traducir direcciones. También puede aplicar reglas de seguridad. Aunque ambas
+			funciones suelen convivir en el mismo equipo, <strong>NAT y firewall no son lo mismo</strong>.
+		</p>
+
+		<h2>Qué es NAT</h2>
+		<p>
+			<strong>NAT</strong> (<em>Network Address Translation</em>) modifica información de direcciones IP y, según
+			el tipo, puertos mientras el tráfico atraviesa un dispositivo. NAT puede traducir direcciones de origen o
+			de destino por necesidades de direccionamiento. El término es amplio; en redes domésticas IPv4, lo más
+			común es la traducción de muchas direcciones privadas hacia una dirección pública compartida.
+		</p>
+
+		<h2>Ejemplo de NAT doméstico (PAT)</h2>
+		<p>
+			Imagina una computadora <code>192.168.1.25</code> que abre una conexión hacia un servidor público. El router
+			puede sustituir la IP de origen privada por su IP pública y cambiar o registrar el puerto de origen para
+			distinguir la conexión. Cuando regresa una respuesta, la tabla de traducción permite enviarla al equipo
+			interno correcto. Esta modalidad suele llamarse PAT o NAT con sobrecarga.
+		</p>
+		<p>
+			NAT no convierte la red doméstica en anónima. El router, el proveedor y el servicio de destino pueden
+			observar información distinta del tráfico, y los protocolos de aplicación pueden identificar usuarios.
+			NAT tampoco cifra los datos.
+		</p>
+
+		<h2>Traducción de origen y de destino</h2>
+		<ul>
+			<li><strong>SNAT:</strong> cambia la dirección de origen; es común al salir desde una red privada.</li>
+			<li><strong>DNAT:</strong> cambia la dirección de destino; puede usarse para dirigir tráfico entrante a
+				un servidor interno.</li>
+			<li><strong>Reenvío de puertos:</strong> regla de DNAT que asocia un puerto externo con una dirección y
+				puerto internos determinados.</li>
+		</ul>
+		<p>
+			Exponer un servicio mediante reenvío de puertos lo hace alcanzable desde redes externas si la ruta y las
+			reglas del proveedor lo permiten. Antes de hacerlo hay que actualizar el servicio, proteger cuentas,
+			limitar accesos y comprender qué datos se exponen. No abras puertos solo para «mejorar Internet».
+		</p>
+
+		<h2>Qué hace un firewall</h2>
+		<p>
+			Un <strong>firewall</strong> permite, registra o bloquea tráfico según reglas. Puede filtrar por interfaz,
+			dirección, protocolo, puerto, estado de conexión u otros atributos. Puede ejecutarse en una computadora,
+			un servidor o un router. Una política de firewall debe considerar tráfico entrante, saliente y de
+			reenvío, así como el propósito de la red.
+		</p>
+
+		<h2>Por qué NAT no reemplaza un firewall</h2>
+		<ul>
+			<li>NAT es una transformación de direcciones; un firewall aplica una política de seguridad.</li>
+			<li>El seguimiento de conexiones de algunos NAT domésticos dificulta ciertas conexiones entrantes, pero
+				eso no equivale a una política de seguridad completa.</li>
+			<li>Es posible tener firewall sin NAT, por ejemplo entre redes con direccionamiento enrutable.</li>
+			<li>Es posible traducir direcciones y aun así permitir tráfico que debería bloquearse.</li>
+		</ul>
+
+		<h2>IPv6 y NAT</h2>
+		<p>
+			IPv6 ofrece un espacio de direcciones mucho mayor y normalmente no necesita NAT para compartir direcciones.
+			Eso no significa que todos los equipos deban ser accesibles: los firewalls siguen siendo importantes y
+			pueden permitir solo las conexiones necesarias. NAT no debe usarse como sustituto de una política de
+			seguridad IPv6.
+		</p>
+
+		<h2>Idea clave</h2>
+		<p>
+			Antes de diagnosticar una conexión, separa estas preguntas: ¿hay ruta?, ¿se traduce la dirección?,
+			¿el firewall permite el tráfico?, ¿el servicio está escuchando? Una respuesta positiva a una de ellas no
+			resuelve automáticamente las demás.
+		</p>
+		<h2>Referencia para profundizar</h2>
+		<p><a href="https://www.rfc-editor.org/rfc/rfc3022">RFC 3022: Traditional IP Network Address Translator (Traditional NAT)</a>.</p>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

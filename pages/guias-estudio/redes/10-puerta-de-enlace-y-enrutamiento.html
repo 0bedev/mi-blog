@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Puerta de enlace y enrutamiento · 0bedev</title>
+	<meta name="description" content="Qué es la puerta de enlace predeterminada, cómo decide un host dónde enviar paquetes y cómo leer rutas básicas en Linux.">
+	<script>
+		try { var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t } catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="10-puerta-de-enlace-y-enrutamiento">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>10. Puerta de enlace y enrutamiento</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Una red IP puede contener muchas subredes. Cuando un host necesita enviar un paquete fuera de su subred,
+			lo entrega a un router local. La <strong>puerta de enlace predeterminada</strong> es la ruta que el host
+			usa cuando no tiene una ruta más específica para el destino.
+		</p>
+
+		<h2>Decisión local o remota</h2>
+		<p>
+			El host compara la dirección de destino con sus rutas y prefijos. Si existe una ruta directamente conectada
+			que coincide con el destino, intenta alcanzarlo en ese enlace. Si no, puede usar una ruta predeterminada,
+			a menudo escrita como <code>0.0.0.0/0</code> en IPv4 o <code>::/0</code> en IPv6. La configuración
+			incluye una dirección de siguiente salto, normalmente la interfaz LAN del router.
+		</p>
+
+		<h2>Qué hace un router</h2>
+		<p>
+			El router recibe una trama dirigida a una de sus interfaces, extrae el paquete IP, consulta su tabla de
+			rutas y decide por qué interfaz y hacia qué siguiente salto reenviarlo. Después crea una nueva trama para
+			el enlace de salida. Las direcciones MAC cambian entre enlaces; la IP de destino normalmente se conserva,
+			aunque funciones como NAT pueden modificar cabeceras.
+		</p>
+		<p>
+			En IPv4, cada router reduce el campo TTL para evitar que un paquete circule indefinidamente; en IPv6,
+			Hop Limit cumple una función equivalente. Si el contador llega a cero, el paquete se descarta.
+		</p>
+
+		<h2>Selección de rutas</h2>
+		<p>
+			Puede haber varias rutas que coincidan con un destino. De forma general, se prefiere la ruta con el prefijo
+			más específico (coincidencia de prefijo más largo); métricas y políticas también intervienen cuando existen
+			alternativas comparables. Las rutas pueden ser conectadas directamente, estáticas o aprendidas mediante
+			protocolos de enrutamiento.
+		</p>
+
+		<h2>Consultar rutas en Linux</h2>
+		<pre><code class="language-bash">ip route
+ip -6 route</code></pre>
+		<p>Una tabla IPv4 podría incluir líneas como estas:</p>
+		<pre><code class="language-text">default via 192.168.1.1 dev enp3s0
+192.168.1.0/24 dev enp3s0 proto kernel scope link src 192.168.1.25</code></pre>
+		<ul>
+			<li><code>default via 192.168.1.1</code>: para destinos sin una ruta más específica, usa ese siguiente salto.</li>
+			<li><code>dev enp3s0</code>: envía por esa interfaz.</li>
+			<li><code>192.168.1.0/24 ... scope link</code>: la subred se considera directamente conectada.</li>
+			<li><code>src 192.168.1.25</code>: dirección de origen preferida para esa ruta.</li>
+		</ul>
+		<p>
+			Los nombres, rutas y direcciones de tu equipo serán diferentes. El comando <code>ip route get</code>
+			puede mostrar la decisión para un destino concreto, por ejemplo <code>ip route get 1.1.1.1</code>;
+			esto consulta la tabla local, no demuestra que el destino responda.
+		</p>
+
+		<h2>Problemas habituales</h2>
+		<ul>
+			<li>Puerta de enlace incorrecta o fuera de la subred local.</li>
+			<li>Falta de ruta, interfaz desconectada o VLAN equivocada.</li>
+			<li>El router no tiene una ruta de retorno o una política impide el tráfico.</li>
+			<li>Un firewall o el propio servidor descarta la comunicación, aunque las rutas sean correctas.</li>
+		</ul>
+		<p>
+			Que un ping a la puerta de enlace falle no prueba siempre que no exista ruta: ICMP puede estar filtrado.
+			Hay que combinar observaciones y probar el servicio que realmente se necesita.
+		</p>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

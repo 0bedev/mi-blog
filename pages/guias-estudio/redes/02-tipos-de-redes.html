@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Tipos de redes según su alcance · 0bedev</title>
+	<meta name="description" content="PAN, LAN, WLAN, CAN, MAN y WAN: clasificación de redes por alcance, ejemplos y límites de estas categorías.">
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="02-tipos-de-redes">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>02. Tipos de redes según su alcance</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Una forma común de clasificar redes es por el área que cubren. Las siglas que veremos describen alcances
+			aproximados, no tamaños exactos ni una tecnología específica. En la práctica hay zonas de solapamiento y
+			cada organización puede usar los términos con ligeras variaciones.
+		</p>
+
+		<h2>PAN: red de área personal</h2>
+		<p>
+			Una <strong>PAN</strong> (<em>Personal Area Network</em>) conecta dispositivos alrededor de una persona,
+			normalmente a corta distancia. Un teléfono conectado por Bluetooth a unos auriculares o a un reloj es un
+			ejemplo. No toda conexión Bluetooth es necesariamente una red PAN formal, pero ilustra su escala.
+		</p>
+
+		<h2>LAN: red de área local</h2>
+		<p>
+			Una <strong>LAN</strong> (<em>Local Area Network</em>) conecta dispositivos en un área local, como una casa,
+			un aula o una oficina. Puede usar Ethernet, Wi-Fi o ambos. Una LAN suele tener administración común y
+			permite comunicaciones locales, aunque sus reglas de seguridad pueden separar a los equipos entre sí.
+		</p>
+
+		<h2>WLAN: una LAN inalámbrica</h2>
+		<p>
+			Una <strong>WLAN</strong> (<em>Wireless Local Area Network</em>) es una red local inalámbrica, generalmente
+			basada en Wi-Fi. WLAN destaca el medio de acceso, no un tamaño mayor o menor que LAN. Una red doméstica
+			puede ser una LAN compuesta por enlaces Ethernet y una WLAN ofrecida por el punto de acceso.
+		</p>
+
+		<h2>CAN: red de campus</h2>
+		<p>
+			En este contexto, <strong>CAN</strong> significa <em>Campus Area Network</em>: una red que interconecta
+			varios edificios de una universidad, empresa o campus. El acrónimo CAN también puede significar otras
+			cosas en otras áreas de la informática, así que el contexto importa.
+		</p>
+
+		<h2>MAN: red de área metropolitana</h2>
+		<p>
+			Una <strong>MAN</strong> (<em>Metropolitan Area Network</em>) cubre una ciudad o una zona metropolitana y
+			puede unir varias redes locales o campus. Es una categoría útil para hablar de escala, aunque las redes
+			actuales no siempre se diseñan con límites que encajen exactamente en esta clasificación.
+		</p>
+
+		<h2>WAN: red de área amplia</h2>
+		<p>
+			Una <strong>WAN</strong> (<em>Wide Area Network</em>) conecta redes a grandes distancias, entre ciudades,
+			regiones o países. Una empresa puede usar servicios WAN para interconectar sus sucursales. Internet tiene
+			alcance mundial y conecta redes de organizaciones distintas; no es una única WAN privada bajo un solo
+			administrador.
+		</p>
+
+		<h2>Otras categorías que puedes encontrar</h2>
+		<ul>
+			<li><strong>SAN</strong> (<em>Storage Area Network</em>): red especializada para conectar servidores con
+				almacenamiento. El acrónimo SAN también se usa para <em>Subject Alternative Name</em> en certificados.</li>
+			<li><strong>VPN</strong> (<em>Virtual Private Network</em>): túnel lógico protegido que funciona sobre una
+				red existente. Una VPN no describe un alcance geográfico como LAN o WAN.</li>
+		</ul>
+
+		<h2>Comparación y límites</h2>
+		<ul>
+			<li>PAN: dispositivos personales muy próximos.</li>
+			<li>LAN o WLAN: un área local; WLAN especifica acceso inalámbrico.</li>
+			<li>CAN y MAN: varios edificios o una zona metropolitana, respectivamente.</li>
+			<li>WAN: conexiones entre zonas geográficas extensas.</li>
+		</ul>
+		<p>
+			Estas etiquetas no dicen por sí solas quién es propietario de la red, cuántos usuarios tiene, qué velocidad
+			ofrece ni qué protocolos usa. Tampoco significan automáticamente que una red sea privada o segura.
+		</p>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

@@ -98,9 +98,43 @@ export function renderPage() {
 		sectionCards.innerHTML = htmlSections;
 	}
 
+	var studyGuidesHome = $("study-guides-home");
+	if (studyGuidesHome) {
+		var studySection = getSection("guias-estudio");
+		var guideHtml = "";
+
+		if (studySection) {
+			for (var g = 0; g < studySection.categories.length; g++) {
+				var guide = studySection.categories[g];
+				var guidePostCount = 0;
+
+				for (var p = 0; p < POSTS.length; p++) {
+					if (POSTS[p].section === studySection.id && POSTS[p].category === guide.slug) {
+						guidePostCount++;
+					}
+				}
+
+				guideHtml += '<a class="card" href="' + categoryUrl(studySection, guide) + '">' +
+					'<span class="eyebrow">RUTA DE ESTUDIO</span>' +
+					'<h3>' + guide.title + '</h3>' +
+					'<p>Aprende paso a paso con ' + guidePostCount + ' artículos.</p>' +
+					'<small>Ver la guía →</small>' +
+					'</a>';
+			}
+		}
+
+		studyGuidesHome.innerHTML = guideHtml;
+	}
+
 	var latestPosts = $("latest-posts");
 	if (latestPosts) {
-		renderPosts(latestPosts, POSTS, 4);
+		var recentPosts = [];
+		for (var r = 0; r < POSTS.length; r++) {
+			if (POSTS[r].section !== "guias-estudio") {
+				recentPosts.push(POSTS[r]);
+			}
+		}
+		renderPosts(latestPosts, recentPosts, 4);
 	}
 
 	// Página de sección: categorías + posts
@@ -154,7 +188,10 @@ export function renderPage() {
 				categoryPosts.push(POSTS[m]);
 			}
 		}
-		if (postList) { renderPosts(postList, categoryPosts, 9); }
+		if (postList) {
+			var categoryPageSize = sid === "guias-estudio" ? categoryPosts.length : 9;
+			renderPosts(postList, categoryPosts, categoryPageSize);
+		}
 	}
 
 	// Migas de pan (secciones, categorías y artículos)

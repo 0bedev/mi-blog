@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Componentes básicos de una red · 0bedev</title>
+	<meta name="description" content="Funciones de los dispositivos finales, interfaces de red, repetidores, switches, routers, puntos de acceso, módems, ONT y firewalls.">
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {}
+	</script>
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+<body data-section="guias-estudio" data-category="redes" data-post="04-componentes-de-una-red">
+	<div id="site-header"></div>
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+		<h1>04. Componentes básicos de una red</h1>
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			Una red combina dispositivos que crean o consumen datos, interfaces que los conectan y equipos intermedios
+			que transportan o controlan el tráfico. Los nombres siguientes describen funciones; un equipo físico puede
+			integrar varias de ellas.
+		</p>
+
+		<h2>Dispositivos finales, clientes y servidores</h2>
+		<p>
+			Un <strong>dispositivo final</strong> es origen o destino de una comunicación: computadora, teléfono,
+			impresora, cámara o servidor. En el modelo cliente-servidor, el <strong>cliente</strong> solicita un
+			servicio y el <strong>servidor</strong> lo ofrece. Son roles de software, no necesariamente clases de
+			hardware: una computadora puede actuar como cliente en una conexión y como servidor en otra.
+		</p>
+
+		<h2>Interfaz de red y medio</h2>
+		<p>
+			La <strong>interfaz de red</strong> (NIC) conecta un equipo a una tecnología de red, por ejemplo Ethernet o
+			Wi-Fi. Puede estar integrada en la placa o ser un adaptador separado. El enlace requiere además un medio
+			compatible: par trenzado, fibra o radio. La interfaz participa en la comunicación de enlace y suele tener
+			una dirección MAC; veremos por qué eso no sustituye a una dirección IP.
+		</p>
+
+		<h2>Repetidor y hub</h2>
+		<p>
+			Un <strong>repetidor</strong> regenera o retransmite una señal para extender un enlace dentro de los límites
+			de la tecnología. Un <strong>hub</strong> Ethernet antiguo repetía las señales recibidas hacia todos sus
+			puertos, sin aprender direcciones de destino. Los hubs fueron reemplazados en la mayoría de las LAN por
+			switches, que pueden enviar tramas selectivamente.
+		</p>
+
+		<h2>Switch</h2>
+		<p>
+			Un <strong>switch</strong> conecta equipos dentro de una LAN y reenvía tramas según la dirección MAC de
+			destino. Aprende qué direcciones puede alcanzar por cada puerto. Si todavía no conoce una dirección,
+			puede inundar la trama por otros puertos del mismo segmento; las tramas de difusión también se distribuyen
+			según las reglas del segmento. Los switches administrables pueden ofrecer VLAN y otras funciones, que
+			estudiaremos después.
+		</p>
+
+		<h2>Router</h2>
+		<p>
+			Un <strong>router</strong> conecta redes IP distintas y reenvía paquetes según su tabla de rutas. Por
+			ejemplo, puede unir la LAN doméstica con la red del proveedor. Un router toma decisiones de capa de red;
+			no es simplemente un amplificador Wi-Fi. Muchos routers domésticos también hacen NAT, firewall y funciones
+			de switch, aunque son funciones distintas.
+		</p>
+
+		<h2>Punto de acceso inalámbrico</h2>
+		<p>
+			Un <strong>punto de acceso</strong> permite que equipos Wi-Fi se asocien a una red local y suele enlazarse
+			por cable a la infraestructura Ethernet. El punto de acceso conecta el medio inalámbrico con la LAN; no
+			necesariamente realiza el enrutamiento hacia Internet. Un router doméstico normalmente incluye un punto
+			de acceso, pero se pueden instalar por separado.
+		</p>
+
+		<h2>Módem y ONT</h2>
+		<p>
+			Un <strong>módem</strong> adapta la comunicación a una tecnología de acceso del proveedor, como cable o DSL.
+			En fibra óptica, una <strong>ONT</strong> termina el enlace óptico y presenta una interfaz para la red del
+			cliente. El equipo necesario depende del medio y del proveedor; a veces módem/ONT, router, switch y punto
+			de acceso vienen en una sola caja.
+		</p>
+
+		<h2>Firewall</h2>
+		<p>
+			Un <strong>firewall</strong> permite o bloquea tráfico de acuerdo con reglas. Puede filtrar conexiones en
+			un host o entre redes. No es sinónimo de router ni sustituye actualizaciones, autenticación segura,
+			copias de respaldo o permisos adecuados. Un firewall mal configurado también puede bloquear tráfico
+			legítimo.
+		</p>
+
+		<h2>Cómo trabajan juntos</h2>
+		<p>
+			En una casa, un teléfono usa su interfaz Wi-Fi para llegar al punto de acceso; el tráfico puede pasar por
+			un switch integrado y, si el destino está fuera de la LAN, por el router. El router lo reenvía hacia el
+			proveedor a través del módem u ONT. Esta descripción separa funciones para aprenderlas, aunque en la
+			instalación real varias ocurran dentro del mismo aparato.
+		</p>
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+</html>

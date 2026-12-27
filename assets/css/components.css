@@ -270,3 +270,7 @@ a.tag:hover {
   background: var(--surface-hover);
   border-color: var(--accent);
 }
+
+.load-more[hidden] {
+  display: none;
+}
