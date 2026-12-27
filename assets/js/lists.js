@@ -117,8 +117,7 @@ export function renderPage() {
 				guideHtml += '<a class="card" href="' + categoryUrl(studySection, guide) + '">' +
 					'<span class="eyebrow">RUTA DE ESTUDIO</span>' +
 					'<h3>' + guide.title + '</h3>' +
-					'<p>Aprende paso a paso con ' + guidePostCount + ' artículos.</p>' +
-					'<small>Ver la guía →</small>' +
+					'<p>Ver la guía →</p>' +
 					'</a>';
 			}
 		}
