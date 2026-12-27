@@ -1,0 +1,254 @@
+[
+  {
+    "section": "documentacion",
+    "category": "linux",
+    "slug": "cfdisk",
+    "title": "Como usar la herramienta cfdisk",
+    "description": "Documentación práctica para crear, modificar, eliminar y guardar particiones con cfdisk en discos NVMe y SATA, con ejemplos para GPT y UEFI.",
+    "date": "2026-12-17",
+    "tags": [
+      "terminal",
+      "linux"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "01-que-es-una-red",
+    "title": "01. ¿Qué es una red informática?",
+    "description": "Conceptos iniciales: dispositivos, conexiones, datos y diferencia entre una red e Internet.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "02-tipos-de-redes",
+    "title": "02. Tipos de redes según su alcance",
+    "description": "PAN, LAN, WLAN, CAN, MAN y WAN: clasificación de redes por alcance, ejemplos y límites de estas categorías.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "03-topologias-de-red",
+    "title": "03. Topologías de red",
+    "description": "Guía de topologías físicas y lógicas: punto a punto, estrella, bus, anillo, malla, árbol y diseños híbridos.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "04-componentes-de-una-red",
+    "title": "04. Componentes básicos de una red",
+    "description": "Funciones de los dispositivos finales, interfaces de red, repetidores, switches, routers, puntos de acceso, módems, ONT y firewalls.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "05-modelos-osi-y-tcp-ip",
+    "title": "05. Los modelos OSI y TCP/IP",
+    "description": "Explicación de las capas OSI y TCP/IP, sus funciones, unidades de datos y encapsulación con ejemplos.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "06-direcciones-mac-e-ip",
+    "title": "06. Direcciones MAC e IP",
+    "description": "Diferencias entre direcciones MAC e IP, sus ámbitos de uso y cómo cooperan al enviar datos por una red.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "07-direcciones-ipv4-e-ipv6",
+    "title": "07. Direcciones IPv4 e IPv6",
+    "description": "Formato y usos de las direcciones IPv4 e IPv6, direcciones privadas, públicas, loopback y link-local.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "08-subredes-mascaras-y-cidr",
+    "title": "08. Subredes, máscaras y CIDR",
+    "description": "Aprende a leer prefijos CIDR y máscaras IPv4, identificar la red y calcular rangos básicos de direcciones.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "09-arp-y-vecinos-de-red",
+    "title": "09. ARP y la resolución de direcciones",
+    "description": "Cómo ARP encuentra la dirección MAC del siguiente dispositivo en una LAN IPv4 y qué papel cumple la caché de vecinos.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "10-puerta-de-enlace-y-enrutamiento",
+    "title": "10. Puerta de enlace y enrutamiento",
+    "description": "Qué es la puerta de enlace predeterminada, cómo decide un host dónde enviar paquetes y cómo leer rutas básicas en Linux.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "11-dhcp-configuracion-automatica",
+    "title": "11. DHCP: configuración automática",
+    "description": "Cómo DHCP asigna direcciones IPv4 y entrega máscara, puerta de enlace, DNS y otros parámetros mediante una concesión.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "12-dns-resolucion-de-nombres",
+    "title": "12. DNS: resolución de nombres",
+    "description": "Cómo funciona DNS, qué hacen los resolvers y servidores autoritativos, y cómo consultar registros con dig.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "13-tcp-udp-y-puertos",
+    "title": "13. TCP, UDP y puertos",
+    "description": "Diferencias entre TCP y UDP, cómo funcionan los puertos y cómo se identifican las aplicaciones de red.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "14-nat-y-firewall",
+    "title": "14. NAT y firewall",
+    "description": "Diferencias entre NAT y firewall, cómo funciona el NAT doméstico y qué implica el reenvío de puertos.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-estudio",
+    "category": "redes",
+    "slug": "15-diagnostico-de-red-en-linux",
+    "title": "15. Diagnóstico de red en Linux",
+    "description": "Guía práctica de comandos de solo consulta para revisar interfaces, direcciones IP, rutas, vecinos, DNS, sockets y servicios en Linux.",
+    "date": "2026-12-26",
+    "tags": [
+      "redes"
+    ]
+  },
+  {
+    "section": "guias-practicas",
+    "category": "android",
+    "slug": "android-studio",
+    "title": "¿Como iniciar en Android Studio?",
+    "description": "Guía para crear el primer proyecto en Android Studio con Kotlin, entender Gradle, configurar la aplicación y conocer la estructura inicial del proyecto.",
+    "date": "2026-10-31",
+    "tags": [
+      "poo",
+      "programacion",
+      "android"
+    ]
+  },
+  {
+    "section": "guias-practicas",
+    "category": "linux",
+    "slug": "preparing_artix_for_graphical",
+    "title": "Preparar Artix Linux para instalar un entorno gráfico",
+    "description": "Guía para actualizar y preparar una instalación base de Artix Linux antes de instalar un entorno gráfico.",
+    "date": "2026-12-18",
+    "tags": [
+      "terminal",
+      "linux",
+      "hardware"
+    ]
+  },
+  {
+    "section": "tutos",
+    "category": "linux",
+    "slug": "config_and_install_pipewire",
+    "title": "Instalar y configurar Pipewire",
+    "description": "Guía práctica para instalar y configurar PipeWire, WirePlumber y sus componentes de compatibilidad en Artix y Void Linux con Runit.",
+    "date": "2026-12-07",
+    "tags": [
+      "linux",
+      "terminal"
+    ]
+  },
+  {
+    "section": "tutos",
+    "category": "linux",
+    "slug": "install_artix_linux_base_runit",
+    "title": "Artix linux base (Runit)",
+    "description": "Tutorial para instalar Artix Linux con Runit desde una ISO, incluyendo particionado, montaje, instalación base y configuración inicial del sistema.",
+    "date": "2026-12-07",
+    "tags": [
+      "linux",
+      "terminal",
+      "runit"
+    ]
+  },
+  {
+    "section": "tutos",
+    "category": "linux",
+    "slug": "install_niri_in_artix",
+    "title": "Instalar y configurar Niri en Artix",
+    "description": "Guía para instalar y configurar el compositor Niri en Artix Linux.",
+    "date": "2026-12-18",
+    "tags": [
+      "terminal",
+      "linux"
+    ]
+  },
+  {
+    "section": "tutos",
+    "category": "linux",
+    "slug": "zsh_and_oh_my_zsh_with_plugins",
+    "title": "Instalar Zsh, Oh My Zsh y plugins",
+    "description": "Instala Zsh en Linux, configúralo como shell predeterminada y añade Oh My Zsh con plugins útiles.",
+    "date": "2026-12-17",
+    "tags": [
+      "terminal",
+      "linux"
+    ]
+  }
+]
