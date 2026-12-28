@@ -498,7 +498,7 @@
 
         <p>Normalmente contiene un bloque como:</p>
 
-        <pre><code>plugins {
+        <pre><code class="language-kotlin">plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.android) apply false
 }</code></pre>
@@ -520,7 +520,7 @@
 
         <p>Un archivo típico contiene varias áreas importantes:</p>
 
-        <pre><code>plugins {
+        <pre><code class="language-kotlin">plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
 }
@@ -575,7 +575,7 @@ dependencies {
             <code>[versions]</code>, <code>[libraries]</code>, <code>[plugins]</code> y <code>[bundles]</code>.
         </p>
 
-        <pre><code>[versions]
+        <pre><code class="language-toml">[versions]
 androidGradlePlugin = "..."
 kotlin = "..."
 
@@ -588,7 +588,7 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 
         <p>Desde el módulo puedes declarar una dependencia mediante su alias:</p>
 
-        <pre><code>dependencies {
+        <pre><code class="language-kotlin">dependencies {
     implementation(libs.androidx.core)
 }</code></pre>
 
@@ -604,7 +604,7 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
             buscan complementos y bibliotecas, y los módulos incluidos en la compilación.
         </p>
 
-        <pre><code>pluginManagement {
+        <pre><code class="language-kotlin">pluginManagement {
     repositories {
         google()
         mavenCentral()
@@ -648,7 +648,7 @@ include(":app")</code></pre>
             por lo que no es necesario tener una versión global instalada para compilar el proyecto.
         </p>
 
-        <pre><code>distributionUrl=https\://services.gradle.org/distributions/gradle-&lt;versión&gt;-bin.zip</code></pre>
+        <pre><code class="language-properties">distributionUrl=https\://services.gradle.org/distributions/gradle-&lt;versión&gt;-bin.zip</code></pre>
 
         <p>
             Su compatibilidad depende de la versión del plugin Android y de Android Studio. Por eso conviene usar la
@@ -680,18 +680,20 @@ include(":app")</code></pre>
 
         <p>Una línea habitual indica la ubicación del SDK de Android:</p>
 
-        <pre><code>sdk.dir=/ruta/local/Android/Sdk</code></pre>
+        <pre><code class="language-properties">sdk.dir=/ruta/local/Android/Sdk</code></pre>
 
         <p>
             En Linux, Windows y macOS esta ruta será distinta. También puede guardar otras rutas locales necesarias para
-            Gradle, como la ubicación del SDK de Android o configuraciones específicas del entorno. No debería usarse para
+            Gradle, como la ubicación del SDK de Android o configuraciones específicas del entorno. No debería usarse
+            para
             identificar valores comunes del proyecto ni para sustituir <code>gradle.properties</code>.
         </p>
 
         <p>
             Es una buena práctica comprobar que <code>local.properties</code> esté incluido en <code>.gitignore</code>.
             Si alguien descarga el proyecto en otro equipo, Android Studio puede generar nuevamente el archivo y asociar
-            las rutas locales correspondientes. Tampoco conviene almacenar API keys privadas o contraseñas: estas variables
+            las rutas locales correspondientes. Tampoco conviene almacenar API keys privadas o contraseñas: estas
+            variables
             pueden terminar visibles en APK o archivos generados y requieren soluciones específicas de secretos.
         </p>
 
@@ -701,7 +703,7 @@ include(":app")</code></pre>
             bloque <code>android</code> del archivo <code>build.gradle.kts (Module: app)</code>:
         </p>
 
-        <pre><code>android {
+        <pre><code class="language-kotlin">android {
     compileSdk = 36
 }</code></pre>
 
