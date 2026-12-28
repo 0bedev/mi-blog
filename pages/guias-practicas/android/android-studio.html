@@ -498,9 +498,9 @@
 
         <p>Normalmente contiene un bloque como:</p>
 
-        <pre><code class="language-kotlin">plugins {
+        <pre><code class="language-kotlin">// Top-level build file where you can add configuration options common to all sub-projects/modules.
+plugins {
     alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.kotlin.android) apply false
 }</code></pre>
 
         <p>
@@ -522,24 +522,45 @@
 
         <pre><code class="language-kotlin">plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
 }
 
 android {
-    namespace = "com.example.myapplication"
-    compileSdk = 36
+    namespace = "com.catalystudio.myapplication"
+    compileSdk {
+        version = release(37)
+    }
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "com.catalystudio.myapplication"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
 }
 
 dependencies {
-    // Bibliotecas utilizadas por el módulo app
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.material)
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.junit)
 }</code></pre>
 
         <ul>
@@ -576,20 +597,35 @@ dependencies {
         </p>
 
         <pre><code class="language-toml">[versions]
-androidGradlePlugin = "..."
-kotlin = "..."
+agp = "9.5.3"
+coreKtx = "1.10.1"
+junit = "4.13.2"
+junitVersion = "1.1.5"
+espressoCore = "3.5.1"
+appcompat = "1.6.1"
+material = "1.10.0"
 
 [libraries]
-androidx-core = { group = "androidx.core", name = "core-ktx", version = "..." }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
 [plugins]
-android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }</code></pre>
+android-application = { id = "com.android.application", version.ref = "agp" }
+</code></pre>
 
         <p>Desde el módulo puedes declarar una dependencia mediante su alias:</p>
 
         <pre><code class="language-kotlin">dependencies {
-    implementation(libs.androidx.core)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.material)
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.junit)
 }</code></pre>
 
         <p>
@@ -606,13 +642,22 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 
         <pre><code class="language-kotlin">pluginManagement {
     repositories {
-        google()
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
 }
-
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
 dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
         mavenCentral()
@@ -620,7 +665,8 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "My Application"
-include(":app")</code></pre>
+include(":app")
+</code></pre>
 
         <p>
             <code>include(":app")</code> agrega el módulo app al proyecto. Si posteriormente creas un módulo
@@ -633,6 +679,30 @@ include(":app")</code></pre>
             de Kotlin o qué comportamiento debe utilizar Gradle. Estas propiedades no definen directamente el SDK ni
             agregan dependencias.
         </p>
+
+        <pre><code class="language-properties"># Project-wide Gradle settings.
+# IDE (e.g. Android Studio) users:
+# Gradle settings configured through the IDE *will override*
+# any settings specified in this file.
+# For more details on how to configure your build environment visit
+# http://www.gradle.org/docs/current/userguide/build_environment.html
+# Specifies the JVM arguments used for the daemon process.
+# The setting is particularly useful for tweaking memory settings.
+org.gradle.jvmargs=-Xmx2048m -XX:+UseParallelGC -Dfile.encoding=UTF-8
+# Enables parallel execution of tasks across decoupled projects. For more details, visit
+# https://developer.android.com/r/tools/gradle-multi-project-decoupled-projects
+org.gradle.parallel=true
+# Enables parallel model fetching during Gradle Sync in Android Studio.
+org.gradle.tooling.parallel=true
+# When enabled, the Configuration Cache allows Gradle to skip the configuration
+# phase entirely if nothing that affects the build configuration (such as build scripts)
+# has changed. Additionally, Gradle applies performance optimizations to task execution.
+org.gradle.configuration-cache=true
+# When enabled, the Gradle build cache saves and reuses task outputs to speed up builds.
+org.gradle.caching=true
+# Kotlin code style for this project: "official" or "obsolete":
+kotlin.code.style=official
+</code></pre>
 
         <p>
             Debes modificarlo con cuidado: una propiedad puede alterar el rendimiento de todo el proyecto. También
@@ -648,7 +718,16 @@ include(":app")</code></pre>
             por lo que no es necesario tener una versión global instalada para compilar el proyecto.
         </p>
 
-        <pre><code class="language-properties">distributionUrl=https\://services.gradle.org/distributions/gradle-&lt;versión&gt;-bin.zip</code></pre>
+        <pre><code class="language-properties">#Sat Dec 26 09:29:06 CST 2026
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionSha256Sum=bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+networkTimeout=10000
+validateDistributionUrl=true
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+</code></pre>
 
         <p>
             Su compatibilidad depende de la versión del plugin Android y de Android Studio. Por eso conviene usar la
@@ -680,7 +759,17 @@ include(":app")</code></pre>
 
         <p>Una línea habitual indica la ubicación del SDK de Android:</p>
 
-        <pre><code class="language-properties">sdk.dir=/ruta/local/Android/Sdk</code></pre>
+        <pre><code class="language-properties">## This file is automatically generated by Android Studio.
+# Do not modify this file -- YOUR CHANGES WILL BE ERASED!
+#
+# This file should *NOT* be checked into Version Control Systems,
+# as it contains information specific to your local configuration.
+#
+# Location of the SDK. This is only used by Gradle.
+# For customization when using a Version Control System, please read the
+# header note.
+sdk.dir=/home/0bedev/Android/Sdk
+</code></pre>
 
         <p>
             En Linux, Windows y macOS esta ruta será distinta. También puede guardar otras rutas locales necesarias para
@@ -703,8 +792,8 @@ include(":app")</code></pre>
             bloque <code>android</code> del archivo <code>build.gradle.kts (Module: app)</code>:
         </p>
 
-        <pre><code class="language-kotlin">android {
-    compileSdk = 36
+        <pre><code class="language-kotlin">compileSdk {
+        version = release(37)
 }</code></pre>
 
         <p>
