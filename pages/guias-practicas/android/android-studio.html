@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Android Studio · 0bedev</title>
-    <meta name="description" content="Guía para crear el primer proyecto en Android Studio con Kotlin, entender Gradle, configurar la aplicación y conocer la estructura inicial del proyecto.">
+    <meta name="description"
+        content="Guía para crear el primer proyecto en Android Studio con Kotlin, entender Gradle, configurar la aplicación y conocer la estructura inicial del proyecto.">
 
     <script>
         try {
@@ -220,8 +221,6 @@
             </li>
         </ul>
         <br>
-        <br>
-
         Y es lo que haremos a continuacion pero primero haremos un parentesis en el siguinete tema:
         </p>
 
@@ -318,41 +317,406 @@
             <li><code>manifests</code>: configuración de la aplicación.</li>
             <li><code>kotlin + java</code>: programación y lógica.</li>
             <li><code>res</code>: recursos de la aplicación.</li>
-            <li><code>Gradle Scripts</code>: configuración de compilación y dependencias.</li>
+            <li><code>KeepRules</code>: indica qué clases o métodos no deben eliminarse.</li>
         </ol>
-
-        <b>1. Manifests: identidad y configuración de la aplicación</b>
-        <br>
-        En esta carpeta tienes:
-        <figure>
-            <img class="no-zoom"
-                src="../../../assets/img/guias/android/android-studio-new-project/carpeta-manifests.png"
-                alt="carpeta manifests" width="400" height="200" loading="lazy">
-            <figcaption>Carpeta <code>manifests</code></figcaption>
-        </figure>
-
-        El archivo <code>AndroidManifest.xml</code> es uno de los archivos fundamentales de Android. Es como la
-        declaración oficial de tu aplicación ante el sistema operativo.
-        <br>
-        Le indica a Android información como:
-        <ul>
-            <li>Qué componentes tiene tu aplicación.</li>
-            <li>Qué actividades puede ejecutar.</li>
-            <li>Qué permisos necesita.</li>
-            <li>Qué servicios utiliza.</li>
-            <li>Qué actividad debe iniciarse al abrirla.</li>
-            <li>Qué características y configuraciones tiene.</li>
-
-        </ul>
-
-
-
-
         </p>
 
+        <ol start="1">
+            <li>
+                <p>
+                    <b>Manifests</b>: identidad y configuración de la aplicación.
+                    <br>
+                    En esta carpeta tienes:
+                <figure>
+                    <img class="no-zoom"
+                        src="../../../assets/img/guias/android/android-studio-new-project/carpeta-manifests.png"
+                        alt="carpeta manifests" width="400" height="200" loading="lazy">
+                    <figcaption>Carpeta <code>manifests</code></figcaption>
+                </figure>
+
+                </p>
+                <p>
+
+                    El archivo <code>AndroidManifest.xml</code> es uno de los archivos fundamentales de Android. Es como
+                    la declaración oficial de tu aplicación ante el sistema operativo.
+                    <br>
+                    Le indica a Android información como:
+                <ul>
+                    <li>Qué componentes tiene tu aplicación.</li>
+                    <li>Qué actividades puede ejecutar.</li>
+                    <li>Qué permisos necesita.</li>
+                    <li>Qué servicios utiliza.</li>
+                    <li>Qué actividad debe iniciarse al abrirla.</li>
+                    <li>Qué características y configuraciones tiene.</li>
+
+                </ul>
+                </p>
+
+                <p>
+                    El manifiesto normalmente no requiere cambios constantes al inicio. Debes editarlo cuando tu app
+                    necesite
+                    declarar permisos, servicios, receptores, proveedores de contenido o una actividad distinta de
+                    inicio.
+                    Android Studio también puede combinar este archivo con manifiestos de bibliotecas o módulos, pero
+                    todos
+                    deben aportar una información coherente antes de generar el APK o App Bundle.
+                </p>
+            </li>
 
 
+            <li>
+                <p>
+                    <b>kotlin + java</b>: contiene el código fuente de la aplicación: clases, funciones, actividades,
+                    fragmentos y cualquier otra lógica escrita en Kotlin o Java.
+                    <br>
+                    En esta carpeta verás:
+                </p>
+                <figure>
+                    <img class="no-zoom"
+                        src="../../../assets/img/guias/android/android-studio-new-project/kotlin + java.png"
+                        alt="Carpeta kotlin + java" width="400" height="200" loading="lazy">
+                    <figcaption>Carpeta <code>kotlin + java</code></figcaption>
+                </figure>
 
+                <p>
+                    Dentro encontrarás el paquete declarado al crear el proyecto. Por ejemplo, si el package name es
+                    <code>com.example.myapplication</code>, Android Studio organizará las clases dentro de esa ruta
+                    lógica.
+                    En el proyecto inicial suele haber una clase principal como <code>MainActivity.kt</code>.
+                </p>
+
+                <p>
+                    El nombre de los paquetes no tiene que coincidir necesariamente con una dirección web real. Sin
+                    embargo,
+                    sí conviene usar una estructura única y ordenada, normalmente comenzando con tu dominio invertido.
+                    Aquí es donde escribirás la mayor parte de la lógica de tu aplicación.
+                </p>
+
+                <p>
+                    Además del paquete principal, puede aparecer <code>(test)</code> o <code>(androidTest)</code>. La
+                    carpeta
+                    <code>(test)</code> contiene pruebas locales que se ejecutan en el equipo;
+                    <code>(androidTest)</code>
+                    contiene pruebas instrumentadas que se ejecutan en un emulador o dispositivo. Puedes modificarlas
+                    para
+                    comprobar funciones y evitar errores cuando cambias el código.
+                </p>
+            </li>
+
+            <li>
+                <p>
+                    <b>res</b>: contiene los recursos utilizados por la aplicación. Aquí se separan los diseños,
+                    imágenes,
+                    cadenas de texto, colores, estilos, iconos y otros elementos que no forman parte directamente de la
+                    lógica.
+                    Es una buena práctica no escribir textos o colores fijos directamente en el código Kotlin.
+                    <br>
+                    En esta carpeta tienes:
+                </p>
+                <figure>
+                    <img class="no-zoom" src="../../../assets/img/guias/android/android-studio-new-project/res.png"
+                        alt="Carpeta res" width="400" height="200" loading="lazy">
+                    <figcaption>Carpeta <code>res</code></figcaption>
+                </figure>
+
+                <ul>
+                    <li><code>drawable/</code>: imágenes, vectores, formas y otros gráficos.</li>
+                    <li><code>layout/</code>: archivos XML que describen la interfaz visual.</li>
+                    <li><code>mipmap/</code>: iconos de inicio de la aplicación.</li>
+                    <li><code>values/</code>: textos, colores, estilos, temas y dimensiones.</li>
+                </ul>
+
+                <p>
+                    Android puede cargar versiones distintas de un recurso según el idioma, la pantalla o el tema del
+                    dispositivo. Por ejemplo, puedes tener <code>values/strings.xml</code> para español y otros archivos
+                    específicos para traducciones. Como desarrollador, modificarás esta carpeta con frecuencia para
+                    cambiar
+                    textos, colores, iconos e interfaces.
+                </p>
+
+                <p>
+                    Las carpetas pueden tener calificadores adicionales, como <code>drawable-hdpi</code> o
+                    <code>values-night</code>. Cuando el sistema busca un recurso, selecciona la versión que mejor se
+                    adapta
+                    a las características del dispositivo o a su configuración actual.
+                </p>
+            </li>
+
+            <li>
+                <p>
+                    <b>KeepRules</b>: contiene reglas para R8 o ProGuard. Estas herramientas eliminan código sin
+                    utilizar y,
+                    en las compilaciones release, pueden ofuscar los nombres de las clases y métodos.
+                    <br>
+                    En esta carpeta tienes:
+                </p>
+                <figure>
+                    <img class="no-zoom"
+                        src="../../../assets/img/guias/android/android-studio-new-project/KeepRules.png"
+                        alt="Carpeta KeepRules" width="400" height="200" loading="lazy">
+                    <figcaption>Carpeta <code>KeepRules</code></figcaption>
+                </figure>
+
+                <p>
+                    El archivo principal es habitualmente <code>proguard-rules.pro</code>. No necesitas modificarlo al
+                    comenzar, porque una aplicación sencilla ya puede compilar con las reglas predeterminadas.
+                    Debes cambiarlo cuando una biblioteca indique expresamente que añadas reglas para conservar clases,
+                    métodos o componentes reflejados.
+                </p>
+
+                <p>
+                    Estas reglas son especialmente útiles si R8 elimina o renombra código que otra parte de la
+                    aplicación,
+                    una biblioteca o el sistema espera encontrar por su nombre. Una regla demasiado permisiva puede
+                    aumentar
+                    el tamaño del APK o App Bundle, por lo que conviene agregar solo las excepciones necesarias.
+                </p>
+            </li>
+
+
+        </ol>
+
+        <h2>Gradle Scripts</h2>
+        <p>
+            En la vista Android, además de las áreas anteriores, encontrarás una sección llamada
+            <code>Gradle Scripts</code>. Contiene los archivos que indican a Gradle cómo configurar y construir el
+            proyecto. No guarda el código de la interfaz ni la lógica principal, pero controla casi todo lo relacionado
+            con las dependencias y las reglas de compilación.
+        </p>
+
+        <figure>
+            <img class="no-zoom" src="../../../assets/img/guias/android/android-studio-new-project/gradle-scripts.png"
+                alt="Gradle Scripts" width="400" height="200" loading="lazy">
+            <figcaption><code>Gradle Scripts</code></figcaption>
+        </figure>
+
+        <h3>1. <code>build.gradle.kts</code> del proyecto</h3>
+        <p>
+            Es el archivo identificable como <code>build.gradle.kts (Project: My Application)</code>. Su función es
+            configurar las reglas compartidas por el proyecto, especialmente los plugins aplicables a sus módulos.
+        </p>
+
+        <p>Normalmente contiene un bloque como:</p>
+
+        <pre><code>plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.android) apply false
+}</code></pre>
+
+        <p>
+            Estas líneas declaran los plugins disponibles en el proyecto, pero <code>apply false</code> significa que
+            todavía no los activa. Los aplicará el módulo que los necesite, como el módulo <code>app</code>. Las
+            versiones reales pueden provenir de <code>libs.versions.toml</code>, por eso conviene actualizar los plugins
+            desde una ubicación central en lugar de cambiar números de forma aislada.
+        </p>
+
+        <h3>2. <code>build.gradle.kts</code> del módulo app</h3>
+        <p>
+            Es el archivo <code>build.gradle.kts (Module: app)</code>. Controla cómo se compila la aplicación real y se
+            encuentra en la carpeta <code>app/</code>. El término módulo significa una unidad independiente que puede
+            contener código, recursos y una configuración propia. Un proyecto puede tener varios módulos, por ejemplo
+            <code>app</code>, <code>core</code> y <code>feature</code>, aunque al inicio normalmente solo existe app.
+        </p>
+
+        <p>Un archivo típico contiene varias áreas importantes:</p>
+
+        <pre><code>plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+}
+
+android {
+    namespace = "com.example.myapplication"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.example.myapplication"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
+    }
+}
+
+dependencies {
+    // Bibliotecas utilizadas por el módulo app
+}</code></pre>
+
+        <ul>
+            <li><code>plugins</code>: activa Android Application y Kotlin para este módulo.</li>
+            <li>
+                <code>namespace</code>: identificador utilizado por las herramientas de Android para generar referencias
+                y organizar el código R. Puede coincidir con el package name, pero cumple una función distinta dentro
+                del sistema de compilación.
+            </li>
+            <li>
+                <code>applicationId</code>: identificador único que Android instala y que una tienda usa para reconocer
+                la app.
+            </li>
+            <li><code>compileSdk</code>: versión de las APIs contra las que se compila.</li>
+            <li><code>minSdk</code>: versión más antigua compatible con la aplicación.</li>
+            <li>
+                <code>targetSdk</code>: versión de Android para la que ha sido probada y adaptada la app. Android
+                utiliza
+                este valor para aplicar determinados comportamientos de compatibilidad.
+            </li>
+            <li><code>versionCode</code>: número entero utilizado internamente para comparar versiones; debe aumentar en
+                cada actualización publicada.</li>
+            <li><code>versionName</code>: texto visible para el usuario, como <code>1.0</code> o <code>1.0.1</code>.
+            </li>
+            <li><code>dependencies</code>: bibliotecas externas o módulos internos utilizados por el módulo.</li>
+        </ul>
+
+        <h3>3. <code>libs.versions.toml</code></h3>
+        <p>
+            Este archivo es el catálogo de versiones. Centraliza plugins y dependencias para que puedas referirte a
+            ellos
+            mediante nombres cortos en los archivos Gradle. La estructura suele dividirse en secciones como
+            <code>[versions]</code>, <code>[libraries]</code>, <code>[plugins]</code> y <code>[bundles]</code>.
+        </p>
+
+        <pre><code>[versions]
+androidGradlePlugin = "..."
+kotlin = "..."
+
+[libraries]
+androidx-core = { group = "androidx.core", name = "core-ktx", version = "..." }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }</code></pre>
+
+        <p>Desde el módulo puedes declarar una dependencia mediante su alias:</p>
+
+        <pre><code>dependencies {
+    implementation(libs.androidx.core)
+}</code></pre>
+
+        <p>
+            Así, el nombre de la biblioteca se mantiene en el archivo del módulo y su grupo, artefacto y versión se
+            administran desde el catálogo. Esto reduce errores cuando varias partes del proyecto necesitan la misma
+            dependencia.
+        </p>
+
+        <h3>4. <code>settings.gradle.kts</code></h3>
+        <p>
+            Es el archivo de configuración global del proyecto. Define el nombre del proyecto raíz, los repositorios que
+            buscan complementos y bibliotecas, y los módulos incluidos en la compilación.
+        </p>
+
+        <pre><code>pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "My Application"
+include(":app")</code></pre>
+
+        <p>
+            <code>include(":app")</code> agrega el módulo app al proyecto. Si posteriormente creas un módulo
+            <code>:feature:perfil</code>, debe incluirse aquí o Gradle no sabrá que forma parte de la compilación.
+        </p>
+
+        <h3>5. <code>gradle.properties</code></h3>
+        <p>
+            Contiene propiedades globales y opciones para Gradle y la JVM, por ejemplo cuánta memoria recibe el proceso
+            de Kotlin o qué comportamiento debe utilizar Gradle. Estas propiedades no definen directamente el SDK ni
+            agregan dependencias.
+        </p>
+
+        <p>
+            Debes modificarlo con cuidado: una propiedad puede alterar el rendimiento de todo el proyecto. También
+            pueden
+            guardar ajustes específicos del entorno, pero nunca debes incluir secretos, contraseñas o claves privadas
+            en este archivo.
+        </p>
+
+        <h3>6. <code>gradle-wrapper.properties</code></h3>
+        <p>
+            Indica qué distribución de Gradle debe descargar y utilizar el proyecto. Android Studio usa el Gradle
+            Wrapper,
+            por lo que no es necesario tener una versión global instalada para compilar el proyecto.
+        </p>
+
+        <pre><code>distributionUrl=https\://services.gradle.org/distributions/gradle-&lt;versión&gt;-bin.zip</code></pre>
+
+        <p>
+            Su compatibilidad depende de la versión del plugin Android y de Android Studio. Por eso conviene usar la
+            opción
+            de actualización sugerida por el IDE o seguir una combinación oficial compatible; cambiar este archivo
+            manualmente puede producir errores de sincronización.
+        </p>
+
+        <h3>Sincronización y compilación</h3>
+        <p>
+            Durante la sincronización, Android Studio lee los archivos Gradle, resuelve plugins y dependencias, descarga
+            lo necesario y prepara las tareas de compilación. Debes pulsar <b>Sync Now</b> después de cambiar SDKs,
+            plugins o dependencias.
+        </p>
+
+        <p>
+            <b>Sync</b> no es exactamente <b>Build</b>. La sincronización prepara y valida la configuración; la
+            compilación
+            transforma el código fuente y los recursos en una aplicación ejecutable o generable. Por ello, puede ser
+            necesario sincronizar y luego recompilar el proyecto.
+        </p>
+
+        <h3>7. <code>local.properties</code></h3>
+        <p>
+            El archivo <code>local.properties</code> contiene configuraciones propias del equipo o entorno donde se
+            encuentra el proyecto. Por eso no debe sincronizarse habitualmente con Git ni compartirse entre distintos
+            desarrolladores. Android Studio puede crear o actualizar este archivo automáticamente.
+        </p>
+
+        <p>Una línea habitual indica la ubicación del SDK de Android:</p>
+
+        <pre><code>sdk.dir=/ruta/local/Android/Sdk</code></pre>
+
+        <p>
+            En Linux, Windows y macOS esta ruta será distinta. También puede guardar otras rutas locales necesarias para
+            Gradle, como la ubicación del SDK de Android o configuraciones específicas del entorno. No debería usarse para
+            identificar valores comunes del proyecto ni para sustituir <code>gradle.properties</code>.
+        </p>
+
+        <p>
+            Es una buena práctica comprobar que <code>local.properties</code> esté incluido en <code>.gitignore</code>.
+            Si alguien descarga el proyecto en otro equipo, Android Studio puede generar nuevamente el archivo y asociar
+            las rutas locales correspondientes. Tampoco conviene almacenar API keys privadas o contraseñas: estas variables
+            pueden terminar visibles en APK o archivos generados y requieren soluciones específicas de secretos.
+        </p>
+
+        <h3>Si aparece un error de <code>compileSdk</code></h3>
+        <p>
+            Cuando el log indique que una dependencia necesita una API de Android superior a la configurada, revisa el
+            bloque <code>android</code> del archivo <code>build.gradle.kts (Module: app)</code>:
+        </p>
+
+        <pre><code>android {
+    compileSdk = 36
+}</code></pre>
+
+        <p>
+            Debes reemplazar el nivel por una API que satisfaga el requisito de la dependencia y que esté instalada en
+            Android Studio. Después pulsa <b>Sync Now</b>. Cambiar solo <code>targetSdk</code> o <code>minSdk</code> no
+            resuelve el problema: en este caso, la propiedad que se necesita comparar es <code>compileSdk</code>.
+        </p>
+
+        <p>
+            También debes tener cuidado al actualizar. Una biblioteca puede exigir además una versión compatible del
+            plugin de Android, Kotlin o Gradle. Si la sincronización sigue fallando, lee el primer error completo del
+            panel <b>Build</b>, actualiza las componentes compatibles y vuelve a sincronizar. La solución no siempre
+            consiste en subir todos los números al azar.
+        </p>
 
         <div class="post-nav" id="post-nav"></div>
     </main>
