@@ -29,7 +29,7 @@
     <main class="container article">
         <nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
 
-        <h1>¿Como iniciar en Android Studio?</h1>
+        <h1>Bases de Android Studio</h1>
 
         <p>
             Lo primero que hay que hacer es tener instalado <a href=https://developer.android.com/studio/?hl=es-419>
@@ -168,7 +168,7 @@
 
         <b>¿Que hace despues?</b>
         <br>
-        <lu>
+        <ul>
             <li><b>Analiza la estructura del proyecto</b>: Lee los archivos de configuración para entender cuántos
                 módulos
                 tienes, cómo se relacionan y qué versión del SDK o de Java estás utilizando.
@@ -191,8 +191,158 @@
                 <b>Prepara el sistema de compilación</b>: Alinea a Android Studio con Gradle para que sepas qué tareas
                 ejecutar al momento de compilar tu aplicación o generar un archivo APK / App Bundle.
             </li>
-        </lu>
+        </ul>
         </p>
+
+        <h2>Entender la interfaz de Android Studio</h2>
+        <p>
+            Antes de ejecutar tu primera aplicación conviene reconocer las zonas principales del editor. La distribución
+            puede variar según el tema, el tamaño de la pantalla o los paneles que hayas abierto.
+        </p>
+
+        <!-- IMAGEN PENDIENTE: captura de la interfaz principal de Android Studio señalando las zonas principales. -->
+
+        <ul>
+            <li><b>Ventana de proyectos</b>: muestra el código, los recursos y los archivos de Gradle.</li>
+            <li><b>Editor</b>: es el área central donde se escribe y modifica el código.</li>
+            <li><b>Barra de herramientas</b>: permite ejecutar, detener y volver a desplegar la aplicación.</li>
+            <li><b>Barra de navegación</b>: muestra la ubicación actual dentro de archivos y carpetas.</li>
+            <li><b>Terminal</b>: permite ejecutar comandos como <code>./gradlew tasks</code> o Git.</li>
+            <li><b>Panel Build</b>: muestra el progreso y los errores de sincronización o compilación.</li>
+            <li><b>Logcat</b>: muestra mensajes generados por Android y por tu aplicación durante su ejecución.</li>
+        </ul>
+
+        <h2>Ejecutar la aplicación</h2>
+        <p>
+            Para ver la aplicación necesitas un dispositivo físico, como tu teléfono, o un dispositivo virtual creado con
+            el emulador. Ambas opciones deben estar conectadas y disponibles antes de presionar <b>Run</b>.
+        </p>
+
+        <!-- IMAGEN PENDIENTE: botón Run y selector de dispositivo o emulador. -->
+
+        <h3>Usar un dispositivo físico</h3>
+        <ol>
+            <li>Activa las opciones para desarrolladores en tu teléfono.</li>
+            <li>Habilita la depuración USB.</li>
+            <li>Conecta el teléfono al equipo mediante el cable correspondiente.</li>
+            <li>Acepta la autorización de depuración que muestra el teléfono.</li>
+            <li>Selecciona el dispositivo en Android Studio y presiona <b>Run</b>.</li>
+        </ol>
+
+        <!-- IMAGEN PENDIENTE: opciones para desarrolladores y depuración USB en Android. -->
+
+        <h3>Usar el Android Emulator</h3>
+        <ol>
+            <li>Abre <b>Device Manager</b> desde Android Studio.</li>
+            <li>Crea un dispositivo virtual seleccionando un hardware y una imagen de sistema.</li>
+            <li>Descarga la imagen si Android Studio todavía no la tiene instalada.</li>
+            <li>Inicia el emulador y espera a que termine de arrancar.</li>
+            <li>Selecciona el emulador y ejecuta el proyecto con <b>Run</b>.</li>
+        </ol>
+
+        <!-- IMAGEN PENDIENTE: Device Manager y creación de un emulador. -->
+
+        <h2>Entender MainActivity.kt</h2>
+        <p>
+            <code>MainActivity.kt</code> es habitualmente la clase principal del proyecto. Una actividad representa una
+            pantalla o una parte controlada por la interfaz. Android puede crearla, detenerla o destruirla según el ciclo
+            de vida del dispositivo, por eso su nombre no significa que sea el único archivo que controla la aplicación.
+        </p>
+
+        <!-- IMAGEN PENDIENTE: ubicación y contenido inicial de MainActivity.kt. -->
+
+        <pre><code class="language-kotlin">class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            // Aquí se construye la interfaz, si el proyecto usa Jetpack Compose
+        }
+    }
+}</code></pre>
+
+        <p>
+            <code>onCreate()</code> se ejecuta cuando Android crea la actividad por primera vez. <code>savedInstanceState</code>
+            puede contener información guardada antes de recrear la pantalla, por ejemplo al rotar el dispositivo.
+            <code>setContent()</code> define el contenido visual cuando el proyecto utiliza Jetpack Compose.
+        </p>
+
+        <p>
+            En una plantilla basada en XML, esta clase suele cargar un diseño mediante
+            <code>setContentView(R.layout.nombre_del_layout)</code>. La ubicación exacta depende de la plantilla elegida,
+            pero cada actividad necesita estar declarada en el manifiesto para que Android pueda iniciarla.
+        </p>
+
+        <!-- IMAGEN PENDIENTE: comparación entre MainActivity con Compose y con XML. -->
+
+        <h2>Diferencia entre los SDK</h2>
+        <p>
+            Android define varias referencias de API que no representan lo mismo. Comprenderlas evita confundir el SDK que
+            tienes instalado con las versiones compatibles de la aplicación.
+        </p>
+
+        <ul>
+            <li><b>Compile SDK</b>: versión de las APIs utilizadas para compilar el proyecto. Puedes usar funciones nuevas al compilar, pero si se ejecutan en una versión menor puedes provocar errores.</li>
+            <li><b>Min SDK</b>: versión mínima de Android donde se puede instalar la app.</li>
+            <li><b>Target SDK</b>: versión para la que fue diseñada y probada. Android aplica comportamientos de compatibilidad según este valor.</li>
+        </ul>
+
+        <!-- IMAGEN PENDIENTE: valores de compileSdk, minSdk y targetSdk en build.gradle.kts. -->
+
+        <pre><code class="language-kotlin">android {
+    compileSdk = 36
+
+    defaultConfig {
+        minSdk = 24
+        targetSdk = 36
+    }
+}</code></pre>
+
+        <p>
+            Por ejemplo, si <code>minSdk</code> es 24, el proyecto puede instalarse desde Android 7.0. Las funciones de
+            APIs posteriores deben comprobarse o sustituirse con mecanismos compatibles. El SDK instalado para compilar
+            puede ser más nuevo que el <code>targetSdk</code>, pero no sustituye al nivel mínimo compatible.
+        </p>
+
+        <h2>Variantes de compilación</h2>
+        <p>
+            Gradle puede generar distintas versiones de la misma aplicación. Las más comunes son las variantes
+            <code>debug</code> y <code>release</code>, que comparten código base pero siguen configuraciones diferentes.
+        </p>
+
+        <ul>
+            <li><b>Debug</b>: usada al desarrollar. Incluye herramientas de depuración y permite leer errores mediante Logcat.</li>
+            <li><b>Release</b>: preparada para distribuir. Puede aplicar R8, minimizar código y necesitar una firma configurada.</li>
+        </ul>
+
+        <!-- IMAGEN PENDIENTE: menú Build Variants con debug y release. -->
+
+        <h2>Ciclo básico de trabajo</h2>
+        <ol>
+            <li>Escribe o modifica código en <code>app/src</code> y recursos en <code>res</code>.</li>
+            <li>Si cambiaste Gradle, SDK, plugins o dependencias, pulsa <b>Sync Now</b>.</li>
+            <li>Presiona <b>Build</b> o ejecuta la app con <b>Run</b>.</li>
+            <li>Observa el panel inferior para identificar errores o mensajes.</li>
+            <li>Revisa <b>Logcat</b> si la aplicación arranca pero presenta problemas en ejecución.</li>
+        </ol>
+
+        <!-- IMAGEN PENDIENTE: paneles Build y Logcat durante la ejecución. -->
+
+        <h2>Leer los errores de Build</h2>
+        <p>
+            El panel <b>Build</b> puede mostrar varios mensajes acumulados. Para encontrar la causa real, comienza por
+            el primer error, no por el resumen que aparece al final. Despliega las tareas fallidas y busca líneas con
+            <code>What went wrong</code>, <code>Caused by</code>, <code>FAILURE:</code> o <code>error:</code>.
+        </p>
+
+        <!-- IMAGEN PENDIENTE: panel Build señalando el primer error y su causa. -->
+
+        <ol>
+            <li><b>Lee el resumen</b>: identifica si el problema está en Gradle, en el SDK o en el código Kotlin.</li>
+            <li><b>Busca la causa exacta</b>: <code>Caused by</code> suele contener el dato necesario para actuar.</li>
+            <li><b>Localiza el archivo</b>: usa la ruta o línea indicada para abrir el archivo relacionado.</li>
+            <li><b>Aplica una sola solución</b>: evita cambiar varias versiones sin saber cuál era incompatible.</li>
+            <li><b>Sincroniza y recompila</b>: vuelve a probar después de cada cambio.</li>
+        </ol>
 
         <h2>Errores iniciales</h2>
         <p> Si al compilar por primera vez o te sales y despues entras de nuevo y al hacer <mark>Gradle Sync</mark> te
@@ -221,6 +371,11 @@
             </li>
         </ul>
         <br>
+        Esta práctica permite distinguir el síntoma de la causa: el archivo rojo o el resumen no siempre indican qué
+        cambio produjo el fallo.
+
+        <!-- IMAGEN PENDIENTE: ejemplo de mensaje BUILD FAILED y sus recomendaciones. -->
+
         Y es lo que haremos a continuacion pero primero haremos un parentesis en el siguinete tema:
         </p>
 
@@ -808,6 +963,28 @@ sdk.dir=/home/0bedev/Android/Sdk
             panel <b>Build</b>, actualiza las componentes compatibles y vuelve a sincronizar. La solución no siempre
             consiste en subir todos los números al azar.
         </p>
+
+        <h2>Buenas prácticas para comenzar</h2>
+        <ul>
+            <li><b>Edita el código fuente</b> dentro de <code>app/src/main</code> y los recursos dentro de <code>app/src/main/res</code>.</li>
+            <li><b>Define el package name definitivo</b> antes de publicar o vincular servicios externos.</li>
+            <li><b>No edites archivos generados</b> dentro de <code>build/</code>; se pueden recrear con otra compilación.</li>
+            <li><b>No versiones</b> carpetas locales como <code>.gradle/</code>, <code>.idea/</code> o el archivo <code>local.properties</code>, salvo que tu flujo ya tenga reglas específicas.</li>
+            <li><b>Sincroniza después de cambiar Gradle</b>, sus plugins o las dependencias.</li>
+            <li><b>Cambia una configuración por vez</b> para identificar qué resolución elimina el error.</li>
+            <li><b>Mantén un sistema de control de versiones</b> desde el inicio y describe los cambios con mensajes claros.</li>
+        </ul>
+
+        <!-- IMAGEN PENDIENTE: estructura física del proyecto con build, .gradle, .idea y app/src destacados. -->
+
+        <h2>Siguientes pasos</h2>
+        <p>
+            Después de comprender esta estructura ya puedes introducir contenido visual: construir una pantalla con
+            Jetpack Compose o XML, organizar recursos, declarar permisos y probar qué sucede al rotar o cerrar la app.
+            También puedes aprender Logcat, ciclo de vida, navegación y pruebas antes de abordar publicación y firmas.
+        </p>
+
+        <!-- IMAGEN PENDIENTE: mapa visual de los siguientes temas que se pueden estudiar después de esta guía. -->
 
         <div class="post-nav" id="post-nav"></div>
     </main>

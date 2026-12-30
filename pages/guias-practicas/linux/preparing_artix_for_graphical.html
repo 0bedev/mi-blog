@@ -470,27 +470,24 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 		el diálogo gráfico correspondiente.
 		</p>
 
-		<h3>XDG Desktop Portals</h3>
+		<h3>XDG Desktop Portals: solo cuando hacen falta</h3>
 
 		<p>
-			Un XDG Desktop Portal es una interfaz común entre una aplicación y el entorno gráfico. Por ejemplo, cuando
-			un
-			navegador pide compartir una ventana, no necesita controlar toda la pantalla por su cuenta: solicita esa
-			acción
-			al servicio de portales y el compositor puede mostrar una selección o pedir permiso. Lo mismo ocurre con
-			funciones como elegir un archivo, acceder a credenciales guardadas o consultar algunos ajustes del
-			escritorio.
+			Los XDG Desktop Portals no son un requisito universal para instalar o iniciar un escritorio, y no todas las
+			aplicaciones los utilizan. Son una interfaz que algunas aplicaciones —en especial las aisladas, como muchas
+			Flatpak— usan para pedir funciones al escritorio, por ejemplo elegir un archivo o compartir pantalla. Otras
+			aplicaciones pueden ofrecer esas funciones por su cuenta. Instala o configura portales solo si tu escritorio,
+			compositor o alguna aplicación que uses lo necesita; no hace falta añadirlos por adelantado.
 		</p>
 
 		<p>
-			La ruta simplificada es: <b>aplicación → <code>xdg-desktop-portal</code> → implementación del portal →
-				compositor o servicio de sesión</b>. El primer paquete ofrece la interfaz común; las implementaciones
-			añaden
-			funciones concretas. Por eso instalar solo el portal base no siempre proporciona captura de pantalla o un
-			selector de archivos funcional. Flatpak y otras aplicaciones aisladas pueden depender de estos portales
-			incluso
-			cuando la sesión gráfica usa X11; en Wayland son especialmente importantes para funciones como compartir
-			pantalla.
+			Cuando una aplicación sí los usa, la ruta simplificada es: <b>aplicación →
+				<code>xdg-desktop-portal</code> → implementación del portal → compositor o servicio de sesión</b>. El
+			paquete base ofrece la interfaz común y las implementaciones añaden funciones concretas. Por eso instalar solo
+			el portal base no siempre proporciona captura de pantalla o un selector de archivos funcional. Los portales
+			pueden ser útiles tanto en Wayland como en X11 —por ejemplo, para aplicaciones aisladas—, pero no son una
+			dependencia de X11 ni de Wayland en sí. En Wayland se suelen necesitar para compartir pantalla cuando la
+			aplicación utiliza esa interfaz.
 		</p>
 
 		<table>
@@ -506,13 +503,14 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 					<td><code>xdg-desktop-portal</code></td>
 					<td>Servicio principal que recibe solicitudes de las aplicaciones y las deriva a una implementación.
 					</td>
-					<td>Es la base común; normalmente se instala junto con el escritorio o compositor.</td>
+					<td>Solo si alguna aplicación o el entorno que elegiste usa portales; el escritorio puede traerlo como
+						dependencia.</td>
 				</tr>
 				<tr>
 					<td><code>xdg-desktop-portal-gtk</code></td>
-					<td>Proporciona funciones comunes, como diálogos para abrir o guardar archivos, y puede actuar como
-						alternativa.</td>
-					<td>Se usa con entornos ligeros como XFCE o con compositores sin un backend completo propio.</td>
+					<td>Puede proporcionar funciones comunes, como diálogos para abrir o guardar archivos.</td>
+					<td>Como complemento si el entorno no ofrece esas funciones; confirma si tu escritorio o compositor lo
+						recomienda.</td>
 				</tr>
 				<tr>
 					<td><code>xdg-desktop-portal-gnome</code></td>
@@ -551,19 +549,19 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 		</table>
 
 		<p>
-			Para compartir pantalla en Wayland, el recorrido habitual es: la aplicación pide el portal
-			<code>ScreenCast</code>, el backend muestra las fuentes disponibles y pide autorización, y PipeWire
-			transporta
-			el flujo seleccionado. Por eso se necesitan tanto un backend compatible con el compositor como una sesión
-			funcional de D-Bus y PipeWire. El portal no reemplaza a PipeWire ni captura la pantalla por sí mismo.
+			Si necesitas compartir pantalla en Wayland y la aplicación usa portales, el recorrido habitual es: la
+			aplicación pide <code>ScreenCast</code>, el backend compatible con el compositor muestra las fuentes y solicita
+			permiso, y PipeWire transporta el flujo seleccionado. En ese caso hacen falta el backend, D-Bus y PipeWire
+			configurados; el portal no reemplaza a PipeWire ni captura la pantalla por sí mismo. Si no usas esta función,
+			no necesitas instalar esos componentes solo por tener Wayland.
 		</p>
 
 		<p>
-			El sistema usa una configuración de portales para decidir qué implementación atiende cada función. El
-			archivo
-			<code>portals.conf</code> puede definir una opción predeterminada y asignar backends diferentes a funciones
-			como <code>FileChooser</code> o <code>ScreenCast</code>. Comprueba que la configuración instalada en Artix
-			corresponda al compositor y a los backends que elegiste; no copies archivos de configuración a ciegas.
+			Si tus aplicaciones necesitan portales, el sistema usa una configuración para decidir qué implementación
+			atiende cada función. El archivo <code>portals.conf</code> puede definir una opción predeterminada y asignar
+			backends distintos a funciones como <code>FileChooser</code> o <code>ScreenCast</code>. Comprueba que la
+			configuración instalada en Artix corresponda al compositor y a los backends elegidos; no copies archivos de
+			configuración a ciegas. Algunos escritorios ya proporcionan una configuración adecuada.
 		</p>
 
 		<p>
@@ -576,12 +574,12 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 		</p>
 
 		<p>
-			No instales todos los backends disponibles: más de uno puede ofrecer la misma interfaz y competir por
-			atender la solicitud. Instala el recomendado por tu escritorio o compositor y los complementarios que hagan
-			falta. Por ejemplo, <code>xdg-desktop-portal-wlr</code> está pensado para compositores basados en wlroots;
-			no es universal para Wayland, y Hyprland y Niri tienen recomendaciones propias. En Artix, comprueba los
-			paquetes con <code>pacman -Ss xdg-desktop-portal</code> y habilita los servicios según el sistema de inicio
-			que hayas elegido.
+			Si has confirmado que necesitas portales, no instales todos los backends disponibles: más de uno puede ofrecer
+			la misma interfaz y competir por atender la solicitud. Usa el recomendado por tu escritorio o compositor y
+			añade solo los complementarios necesarios. Por ejemplo, <code>xdg-desktop-portal-wlr</code> está pensado para
+			compositores basados en wlroots; no es universal para Wayland, y Hyprland y Niri tienen recomendaciones
+			propias. En Artix, comprueba los paquetes con <code>pacman -Ss xdg-desktop-portal</code> y configura los
+			servicios según el sistema de inicio que hayas elegido.
 		</p>
 
 		<h4>Señales de que falta o está mal configurado un portal</h4>
@@ -596,12 +594,11 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 		</ul>
 
 		<p>
-			Ante esos síntomas en Artix, comprueba que la sesión tenga D-Bus y <code>XDG_RUNTIME_DIR</code>, que el
-			portal
-			base y el backend adecuado estén instalados, y que la configuración seleccione ese backend. Para compartir
-			pantalla, comprueba además PipeWire y que el escritorio o compositor se haya iniciado como una sesión
-			gráfica. No intentes arreglar un portal instalando varios backends al azar: pueden competir por la misma
-			función.
+			Si una de esas funciones falla en una aplicación que usa portales, comprueba en Artix que la sesión tenga
+			D-Bus y <code>XDG_RUNTIME_DIR</code>, y que estén instalados el portal base y el backend adecuado. Para
+			compartir pantalla, revisa además PipeWire y que el escritorio o compositor se haya iniciado como sesión
+			gráfica. Si la aplicación no usa portales o la función no te hace falta, no necesitas instalar estos paquetes
+			para corregirlo. Evita añadir varios backends al azar: pueden competir por la misma función.
 		</p>
 
 		<h3>Comprobaciones antes de iniciar el entorno o compositor</h3>
@@ -614,15 +611,16 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 			<li>Tienes acceso a la GPU y a los dispositivos de entrada sin ejecutar el entorno como root.</li>
 			<li>El gestor de inicio de sesión o el método de inicio manual corresponde a tu escritorio/compositor y al
 				sistema de inicio configurado en Artix.</li>
-			<li>Los portales instalados corresponden a las funciones que necesitas y a tu entorno gráfico.</li>
+			<li>Si tu entorno o alguna aplicación los necesita, los portales instalados corresponden a esas funciones; no
+				son un requisito general para iniciar el escritorio.</li>
 		</ul>
 
 		<p>
 			Un entorno completo como KDE Plasma o GNOME suele integrar muchas herramientas y servicios. En un compositor
-			minimalista como Niri o Hyprland, quizá debas elegir por separado una barra, terminal, lanzador,
-			notificaciones y portales. XFCE puede tener requisitos distintos según la versión y si usa X11 o Wayland. En
-			Artix, añade solo los componentes que vayas a utilizar y comprueba que sean compatibles con tu sistema de
-			inicio.
+			minimalista como Niri o Hyprland, quizá debas elegir por separado una barra, terminal, lanzador y
+			notificaciones; añade portales únicamente si los requiere el compositor o alguna aplicación que uses. XFCE
+			puede tener requisitos distintos según la versión y si usa X11 o Wayland. En Artix, añade solo los
+			componentes que vayas a utilizar y comprueba que sean compatibles con tu sistema de inicio.
 		</p>
 
 		<p>
@@ -669,7 +667,8 @@ ls -ld "${XDG_RUNTIME_DIR:-/run/user/$UID}"</code></pre>
 			<li>Si usarás Wayland, D-Bus y <code>XDG_RUNTIME_DIR</code> están disponibles para tu usuario.</li>
 			<li>El gestor de sesión y los permisos de dispositivos están configurados antes de iniciar el escritorio o
 				compositor que elegiste.</li>
-			<li>Instalaste únicamente los XDG Desktop Portals necesarios para las aplicaciones que usarás.</li>
+			<li>Si alguna aplicación o el entorno los necesita, instalaste los XDG Desktop Portals correspondientes; no son
+				obligatorios para todos los escritorios.</li>
 		</ul>
 
 		<p>

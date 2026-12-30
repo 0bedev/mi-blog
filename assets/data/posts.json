@@ -180,7 +180,7 @@
     "section": "guias-practicas",
     "category": "android",
     "slug": "android-studio",
-    "title": "¿Como iniciar en Android Studio?",
+    "title": "Bases de Android Studio",
     "description": "Guía para crear el primer proyecto en Android Studio con Kotlin, entender Gradle, configurar la aplicación y conocer la estructura inicial del proyecto.",
     "date": "2026-10-31",
     "tags": [
@@ -225,6 +225,35 @@
       "linux",
       "terminal",
       "runit"
+    ]
+  },
+  {
+    "section": "tutos",
+    "category": "linux",
+    "slug": "instalar_usar_ssh_artix_runit",
+    "title": "Instalar y usar SSH en Artix Linux con Runit",
+    "description": "Instala OpenSSH, activa sshd con runit en Artix Linux y aprende a conectarte, usar claves SSH y transferir archivos.",
+    "date": "2026-12-29",
+    "tags": [
+      "linux",
+      "terminal",
+      "runit",
+      "ssh"
+    ]
+  },
+  {
+    "section": "tutos",
+    "category": "linux",
+    "slug": "instalar_thunar_multimedia_artix_runit",
+    "title": "Instalar Thunar y miniaturas multimedia en Artix con Runit",
+    "description": "Instala Thunar, Tumbler y sus complementos en Artix Linux con Runit para ver miniaturas de imágenes y videos, consultar etiquetas y abrir archivos multimedia.",
+    "date": "2026-12-30",
+    "tags": [
+      "linux",
+      "terminal",
+      "runit",
+      "thunar",
+      "multimedia"
     ]
   },
   {

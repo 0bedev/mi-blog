@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Instalar y usar SSH en Artix Linux con Runit · 0bedev</title>
+	<meta name="description" content="Instala OpenSSH, activa sshd con runit en Artix Linux y aprende a conectarte, usar claves SSH y transferir archivos.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="tutos" data-category="linux" data-post="instalar_usar_ssh_artix_runit">
+	<div id="site-header"></div>
+
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+
+		<h1>Instalar y usar SSH en Artix Linux con Runit</h1>
+
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			En esta guía instalaremos OpenSSH en <strong>Artix Linux usando Runit</strong>, activaremos el servidor
+			<code>sshd</code> para que se inicie con el sistema y veremos cómo conectarnos desde otro equipo. Los pasos de
+			servicios son específicamente para Runit: no usaremos <code>systemctl</code> ni los comandos de otros sistemas
+			de inicio.
+		</p>
+
+		<p>
+			SSH (Secure Shell) permite abrir una terminal en otro equipo a través de una conexión cifrada. OpenSSH incluye
+			el cliente <code>ssh</code> y el servidor <code>sshd</code>. Instala el servidor en el equipo al que quieres
+			acceder; para conectarte desde otro equipo solo necesitas un cliente SSH.
+		</p>
+
+		<h2>Instalar OpenSSH en Artix</h2>
+		<p>
+			En Artix, el programa y el servicio de Runit se distribuyen en paquetes separados. Instala ambos en el equipo
+			que funcionará como servidor:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S openssh openssh-runit</code></pre>
+		<ul>
+			<li><code>openssh</code> incluye el cliente <code>ssh</code>, el servidor <code>sshd</code> y utilidades como <code>scp</code>.</li>
+			<li><code>openssh-runit</code> instala el servicio de Runit, disponible como <code>/etc/runit/sv/sshd</code>.</li>
+		</ul>
+		<p>
+			Si no tienes <code>sudo</code>, inicia una sesión de root con <code>su -</code> y ejecuta los comandos sin
+			anteponer <code>sudo</code>.
+		</p>
+
+		<h2>Preparar las claves del servidor</h2>
+		<p>
+			El servidor SSH necesita claves de host para identificarse ante los clientes. OpenSSH suele generarlas durante
+			la instalación o al iniciar el servicio. Este comando crea las que falten sin reemplazar las existentes:
+		</p>
+		<pre><code class="language-bash">sudo ssh-keygen -A</code></pre>
+		<p>
+			Las claves de host no son las claves personales de los usuarios: identifican a este equipo. No las compartas ni
+			las borres sin una razón; si cambian, los clientes mostrarán una advertencia de identidad al volver a conectar.
+		</p>
+
+		<h2>Activar SSH con Runit</h2>
+		<p>
+			En Artix con Runit, los servicios disponibles se encuentran bajo <code>/etc/runit/sv/</code>. Para dejar
+			<code>sshd</code> habilitado en el runlevel predeterminado y que arranque con el sistema, crea un enlace en
+			<code>/etc/runit/runsvdir/default/</code>:
+		</p>
+		<pre><code class="language-bash">sudo ln -s /etc/runit/sv/sshd /etc/runit/runsvdir/default/</code></pre>
+		<p>
+			Hazlo una sola vez. Si el comando indica que el archivo ya existe, no vuelvas a crear el enlace. Cuando el
+			servicio ya pertenece al runlevel activo, Runit lo inicia; puedes pedirle que lo levante y revisar su estado:
+		</p>
+		<pre><code class="language-bash">sudo sv up sshd
+sudo sv status sshd</code></pre>
+		<p>
+			Una salida que comienza con <code>run:</code> indica que el servicio está ejecutándose. Si acabas de habilitarlo
+			y el comando no lo encuentra en el runlevel actual, reinicia el equipo y vuelve a comprobarlo. También puedes
+			ver los enlaces del runlevel predeterminado con:
+		</p>
+		<pre><code class="language-bash">ls -l /etc/runit/runsvdir/default/sshd</code></pre>
+		<p>
+			Para detener temporalmente el servicio usa <code>sudo sv down sshd</code>; para iniciarlo otra vez,
+			<code>sudo sv up sshd</code>. El enlace en <code>default</code> lo deja habilitado para próximos arranques.
+		</p>
+
+		<h2>Comprobar la red y encontrar la IP</h2>
+		<p>
+			El equipo servidor debe estar conectado a la red. Puedes consultar sus direcciones con:
+		</p>
+		<pre><code class="language-bash">ip -br address</code></pre>
+		<p>
+			Busca la dirección de la interfaz conectada a tu red, por ejemplo <code>192.168.1.50</code>. No uses
+			<code>127.0.0.1</code>: esa dirección solo sirve dentro del mismo equipo. Si no aparece una IP de tu red,
+			primero configura la conexión de red.
+		</p>
+
+		<h2>Conectarse desde otro equipo</h2>
+		<p>
+			Desde el cliente, ejecuta <code>ssh</code> indicando el nombre de usuario que existe en el servidor y su IP:
+		</p>
+		<pre><code class="language-bash">ssh nombre_usuario@192.168.1.50</code></pre>
+		<p>
+			La primera vez, SSH preguntará si confías en la identidad del servidor y mostrará la huella de su clave. Si
+			estás seguro de que es tu equipo, confirma; después introduce la contraseña de ese usuario del servidor. Una
+			vez autenticado tendrás una terminal remota. Para cerrar la sesión:
+		</p>
+		<pre><code class="language-bash">exit</code></pre>
+		<p>
+			Si el servidor usa un puerto distinto del predeterminado (22), especifica el puerto con <code>-p</code>:
+		</p>
+		<pre><code class="language-bash">ssh -p 2222 nombre_usuario@192.168.1.50</code></pre>
+
+		<h2>Autenticarse con una clave SSH</h2>
+		<p>
+			Hasta ahora nos conectamos escribiendo la contraseña de la cuenta del servidor. SSH también permite usar un
+			par de claves: una <strong>clave privada</strong>, que se queda guardada en el equipo desde el que te conectas,
+			y una <strong>clave pública</strong>, que se copia al equipo servidor. Puedes imaginarlo como una llave y una
+			cerradura: la llave privada demuestra que eres tú y nunca se comparte; la pública se instala en el servidor
+			para que este pueda reconocer esa llave.
+		</p>
+		<p>
+			En los ejemplos, el <em>cliente</em> es el equipo desde el que escribes el comando SSH y el <em>servidor</em>
+			es tu Artix al que te quieres conectar. Primero crea las claves en el cliente, con tu usuario normal (no como
+			root):
+		</p>
+		<pre><code class="language-bash">ssh-keygen -t ed25519</code></pre>
+		<p>
+			El comando hará unas preguntas. Cuando muestre <code>Enter file in which to save the key</code>, presiona
+			<code>Enter</code> para usar la ubicación recomendada. Se crearán dos archivos dentro de <code>~/.ssh/</code>:
+			<code>id_ed25519</code> (la clave privada) e <code>id_ed25519.pub</code> (la pública). El símbolo
+			<code>~</code> representa tu carpeta personal. Si avisa que el archivo ya existe, no lo sobrescribas si no
+			estás seguro de que ya no necesitas esa clave.
+		</p>
+		<p>
+			Luego puede preguntar por una frase de paso (<em>passphrase</em>). Es una contraseña que protege el archivo de
+			la clave privada si alguien obtiene acceso a tu equipo. Puedes escribir una y confirmarla; mientras escribes no
+			verás caracteres en pantalla, lo cual es normal. También puedes dejarla vacía presionando <code>Enter</code>,
+			aunque protegerla con una frase es más seguro.
+		</p>
+		<p>
+			Ahora hay que instalar la clave pública en el servidor. Si el cliente tiene <code>ssh-copy-id</code>, ejecuta
+			este comando desde el cliente, reemplazando el nombre de usuario y la IP por los datos reales del servidor:
+		</p>
+		<pre><code class="language-bash">ssh-copy-id nombre_usuario@192.168.1.50</code></pre>
+		<p>
+			Te pedirá la contraseña de la cuenta del servidor; introdúcela para esta primera instalación. El comando copia
+			la clave pública a la cuenta correcta y la deja lista para usarse. No copies ni envíes el archivo privado
+			<code>id_ed25519</code>: solo se comparte el archivo público terminado en <code>.pub</code>.
+		</p>
+		<p>
+			Para comprobarlo, abre una conexión nueva desde el cliente:
+		</p>
+		<pre><code class="language-bash">ssh nombre_usuario@192.168.1.50</code></pre>
+		<p>
+			Si todo quedó bien, ya no te pedirá la contraseña de la cuenta del servidor. Si elegiste una frase de paso,
+			puede pedirte esa frase para desbloquear la clave privada: es normal y no es la contraseña del usuario remoto.
+			No desactives el acceso con contraseña en el servidor hasta verificar que la clave funciona; si algo sale mal,
+			la contraseña te permitirá seguir entrando y corregirlo.
+		</p>
+
+		<h2>Copiar archivos con SSH</h2>
+		<p>
+			OpenSSH también incluye <code>scp</code>, que copia archivos entre equipos usando la misma conexión cifrada.
+			Para enviar un archivo local al servidor:
+		</p>
+		<pre><code class="language-bash">scp documento.txt nombre_usuario@192.168.1.50:/home/nombre_usuario/</code></pre>
+		<p>Para copiar un archivo desde el servidor a la carpeta actual:</p>
+		<pre><code class="language-bash">scp nombre_usuario@192.168.1.50:/home/nombre_usuario/documento.txt .</code></pre>
+		<p>Si SSH escucha en un puerto distinto, usa la opción <code>-P</code> mayúscula en <code>scp</code>:</p>
+		<pre><code class="language-bash">scp -P 2222 documento.txt nombre_usuario@192.168.1.50:/home/nombre_usuario/</code></pre>
+
+		<h2>Seguridad y problemas comunes</h2>
+		<ul>
+			<li>Usa un usuario normal para conectarte y administra el sistema con <code>sudo</code>; evita iniciar sesión remota como root.</li>
+			<li>En una red local normalmente basta con que los equipos puedan comunicarse. Si tienes un firewall, permite conexiones entrantes TCP al puerto configurado (22 por defecto).</li>
+			<li>No abras ni redirijas el puerto 22 hacia Internet a menos que realmente necesites acceso remoto desde fuera de tu red y sepas cómo protegerlo.</li>
+			<li>Si no conecta, revisa el estado con <code>sudo sv status sshd</code>, confirma la IP del servidor y comprueba que el cliente y el servidor están en redes accesibles entre sí.</li>
+			<li>Para validar la configuración del servidor si editaste <code>/etc/ssh/sshd_config</code>, ejecuta <code>sudo sshd -t</code>. Si no muestra errores, puedes reiniciar el servicio con <code>sudo sv restart sshd</code>.</li>
+		</ul>
+		<p>
+			Con esto queda instalado y activado OpenSSH en <strong>Artix Linux con Runit</strong>: el servicio del servidor es
+			<code>sshd</code>, se habilita mediante el runlevel de Runit y el cliente se conecta con el comando
+			<code>ssh usuario@IP</code>.
+		</p>
+
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>

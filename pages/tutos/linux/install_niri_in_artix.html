@@ -95,6 +95,35 @@
 		</p>
 		<pre><code class="language-bash">sudo pacman -Syu niri</code></pre>
 		<p>
+			Al resolver las dependencias, <code>pacman</code> puede pedirte elegir un proveedor de
+			<code>xdg-desktop-portal-impl</code>. Es una dependencia virtual: debes seleccionar un backend, no instalar
+			todos. Para Niri, elige según las funciones que vayas a usar:
+		</p>
+		<ul>
+			<li>
+				<strong><code>xdg-desktop-portal-gtk</code>:</strong> opción recomendada si buscas las funciones básicas,
+				como abrir archivos, y no necesitas compartir pantalla.
+			</li>
+			<li>
+				<strong><code>xdg-desktop-portal-gnome</code>:</strong> elige esta opción si quieres compartir pantalla
+				desde Niri. Para disponer también de funciones generales, como el selector de archivos, instala o conserva
+				<code>xdg-desktop-portal-gtk</code>; ambos backends pueden usarse juntos.
+			</li>
+			<li>
+				<strong>Los demás proveedores:</strong> <code>hyprland</code> es para Hyprland, <code>kde</code> para
+				Plasma, <code>wlr</code> para compositores wlroots como Sway, <code>lxqt</code> para LXQt,
+				<code>xapp</code> para entornos como Cinnamon, MATE o XFCE, y <code>cosmic</code> para COSMIC. No los
+				elijas para Niri salvo que también uses ese entorno o tengas una necesidad concreta.
+			</li>
+		</ul>
+		<p>
+			En resumen: para un uso básico de Niri, selecciona GTK; si necesitas compartir pantalla, selecciona GNOME y
+			asegúrate de tener también GTK. Puedes instalar el backend adicional más tarde con <code>pacman</code>. Los
+			portales de credenciales, como <code>oo7-portal</code> o <code>gnome-keyring</code>, son componentes aparte y
+			solo hacen falta si las aplicaciones que usas los requieren. La lista exacta que muestra <code>pacman</code>
+			puede variar según los repositorios habilitados.
+		</p>
+		<p>
 			Si <code>pacman</code> no encuentra el paquete, comprueba primero qué repositorios tienes habilitados y si
 			Niri está disponible en ellos:
 		</p>

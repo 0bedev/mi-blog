@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Instalar Thunar y miniaturas multimedia en Artix con Runit · 0bedev</title>
+	<meta name="description" content="Instala Thunar, sus complementos y Tumbler para ver miniaturas de imágenes y videos en Artix Linux con Runit.">
+
+	<script>
+		try {
+			var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.dataset.theme = t
+		} catch (e) {
+
+		}
+	</script>
+
+	<link rel="stylesheet" href="../../../assets/css/base.css">
+	<link rel="stylesheet" href="../../../assets/css/layout.css">
+	<link rel="stylesheet" href="../../../assets/css/components.css">
+	<link rel="stylesheet" href="../../../assets/css/article.css">
+</head>
+
+<body data-section="tutos" data-category="linux" data-post="instalar_thunar_multimedia_artix_runit">
+	<div id="site-header"></div>
+
+	<main class="container article">
+		<nav class="breadcrumbs" id="breadcrumbs" aria-label="Migas de pan"></nav>
+
+		<h1>Instalar Thunar y miniaturas multimedia en Artix con Runit</h1>
+
+		<p class="meta" id="post-meta"></p>
+		<nav class="toc" id="toc" aria-label="Índice"></nav>
+
+		<p>
+			En este tutorial instalaremos <strong>Thunar en Artix Linux con Runit</strong> y añadiremos los complementos
+			necesarios para ver miniaturas de imágenes y videos, consultar etiquetas de archivos de audio y gestionar
+			archivos comprimidos o unidades extraíbles. Al final veremos también cómo abrir un archivo con un reproductor.
+		</p>
+		<p>
+			Una diferencia importante: Thunar es un <strong>administrador de archivos</strong>, no un reproductor. Puede
+			mostrar imágenes pequeñas de algunos archivos (miniaturas) y sus datos, pero para reproducir música o videos
+			necesitas una aplicación aparte. Los pasos de servicios y Runit de esta guía son para Artix; no se usa
+			<code>systemctl</code>.
+		</p>
+
+		<h2>Qué vamos a instalar</h2>
+		<ul>
+			<li><code>thunar</code>: el administrador de archivos.</li>
+			<li><code>tumbler</code>: genera miniaturas cuando Thunar las solicita.</li>
+			<li><code>ffmpegthumbnailer</code>: permite generar miniaturas de muchos formatos de video compatibles.</li>
+			<li><code>thunar-media-tags-plugin</code>: añade funciones para consultar y editar etiquetas de algunos archivos de audio, como ID3 y Ogg/Vorbis.</li>
+			<li><code>thunar-volman</code> y <code>gvfs</code>: ayudan a gestionar unidades extraíbles, papelera y otros archivos virtuales.</li>
+			<li><code>thunar-archive-plugin</code> y <code>xarchiver</code>: añaden opciones para abrir y crear archivos comprimidos desde Thunar.</li>
+		</ul>
+
+		<h2>Instalar Thunar y los complementos</h2>
+		<p>
+			Abre una terminal dentro de Artix y ejecuta:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S thunar tumbler ffmpegthumbnailer \
+  thunar-media-tags-plugin thunar-volman thunar-archive-plugin \
+  gvfs xarchiver</code></pre>
+		<p>
+			Si no tienes <code>sudo</code>, entra como root con <code>su -</code> y ejecuta el mismo comando sin
+			<code>sudo</code>. Si ya utilizas un entorno gráfico, puede que algunos de estos paquetes estén instalados;
+			Pacman te indicará cuáles añadirá.
+		</p>
+
+		<h3>Miniaturas de documentos y otros formatos (opcional)</h3>
+		<p>
+			Las imágenes habituales suelen poder generar miniaturas con las dependencias de Tumbler. Si también quieres
+			miniaturas de PDF, documentos de oficina, EPUB, fuentes o imágenes RAW, instala las bibliotecas opcionales
+			correspondientes:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S poppler-glib libgsf libgepub freetype2 libopenraw</code></pre>
+		<ul>
+			<li><code>poppler-glib</code>: miniaturas de PDF.</li>
+			<li><code>libgsf</code>: algunos formatos de documentos OpenDocument.</li>
+			<li><code>libgepub</code>: libros EPUB.</li>
+			<li><code>freetype2</code>: archivos de fuentes.</li>
+			<li><code>libopenraw</code>: algunos formatos de fotografía RAW.</li>
+		</ul>
+
+		<h2>Qué significa «activar» en Artix con Runit</h2>
+		<p>
+			Thunar es una aplicación gráfica y Tumbler es un servicio de la sesión del usuario que se inicia cuando Thunar
+			lo necesita. <strong>No son servicios del sistema que debas enlazar en el runlevel de Runit</strong>: no crees
+			enlaces para <code>thunar</code> o <code>tumbler</code> bajo <code>/etc/runit/runsvdir/default/</code>.
+		</p>
+		<p>
+			Lo que sí necesitan las aplicaciones gráficas es D-Bus para comunicarse. Si ya puedes usar un entorno gráfico
+			como Xfce, normalmente la sesión se ocupa del D-Bus de usuario y no tienes que configurar nada adicional. Si
+			no tienes D-Bus instalado o configurado, instala los paquetes de Artix:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S dbus dbus-runit</code></pre>
+		<p>
+			El servicio de sistema de D-Bus se llama <code>dbus</code>. Comprueba su estado con:
+		</p>
+		<pre><code class="language-bash">sudo sv status dbus</code></pre>
+		<p>
+			El paquete <code>dbus-runit</code> puede dejar ya preparado el enlace de D-Bus en el runlevel
+			predeterminado. Si el servicio no está activo, comprueba primero si existe ese enlace:
+		</p>
+		<pre><code class="language-bash">ls -l /etc/runit/runsvdir/default/dbus</code></pre>
+		<p>
+			Si el archivo existe, no vuelvas a crearlo. Si no existe, créalo y luego inicia el servicio:
+		</p>
+		<pre><code class="language-bash">sudo ln -s /etc/runit/sv/dbus /etc/runit/runsvdir/default/
+sudo sv up dbus</code></pre>
+		<p>
+			En una instalación con un gestor de ventanas independiente de Xfce, además debe iniciarse un D-Bus de sesión
+			al entrar al escritorio. La forma de hacerlo depende de cómo se inicia ese gestor; si Thunar ya abre
+			normalmente desde el menú de tu escritorio, no necesitas cambiarlo.
+		</p>
+
+		<h2>Mostrar miniaturas en Thunar</h2>
+		<ol>
+			<li>Abre Thunar desde el menú de aplicaciones o ejecuta <code>thunar</code> en una terminal dentro del escritorio.</li>
+			<li>Abre <strong>Editar → Preferencias → Visualización</strong> (el nombre puede variar ligeramente según la versión).</li>
+			<li>En la opción de miniaturas, elige <strong>Archivos locales</strong> para una configuración habitual. Si eliges todos los archivos, también se intentarán generar miniaturas para ubicaciones remotas.</li>
+			<li>Abre una carpeta con imágenes o videos compatibles y espera un momento mientras se generan las vistas previas.</li>
+		</ol>
+		<p>
+			La primera generación puede tardar. Tumbler guarda las miniaturas en la caché del usuario, por lo que volver a
+			visitar una carpeta suele ser más rápido. Si quieres cambiar entre iconos y miniaturas, usa los controles de
+			vista de Thunar.
+		</p>
+
+		<h2>Ver etiquetas de música y abrir archivos</h2>
+		<p>
+			Con <code>thunar-media-tags-plugin</code> instalado, selecciona un archivo de audio y abre sus propiedades
+			(con clic derecho → <strong>Propiedades</strong>). El complemento puede mostrar o editar etiquetas compatibles,
+			como el título, artista o álbum; no reproduce el archivo.
+		</p>
+		<p>
+			Para reproducir audio o video, puedes instalar un reproductor como MPV:
+		</p>
+		<pre><code class="language-bash">sudo pacman -S mpv</code></pre>
+		<p>
+			Después, haz clic derecho sobre el archivo y selecciona <strong>Abrir con</strong> → <strong>MPV</strong>. Si
+			quieres que ese tipo de archivo se abra siempre con el mismo programa, elige la opción para establecerlo como
+			predeterminado. También puedes instalar el reproductor que prefieras.
+		</p>
+
+		<h2>Usar los complementos adicionales</h2>
+		<ul>
+			<li><strong>Archivos comprimidos:</strong> con <code>thunar-archive-plugin</code> y <code>xarchiver</code>, el menú de clic derecho ofrece opciones para extraer o crear archivos comprimidos.</li>
+			<li><strong>USB y discos extraíbles:</strong> <code>gvfs</code> y <code>thunar-volman</code> permiten integrarlos en el administrador de archivos. En Thunar puedes revisar las opciones en <strong>Editar → Preferencias → Avanzado → Gestión de volúmenes</strong>.</li>
+			<li><strong>Teléfonos Android:</strong> si quieres acceder a sus archivos mediante MTP, añade el complemento de GVFS correspondiente:</li>
+		</ul>
+		<pre><code class="language-bash">sudo pacman -S gvfs-mtp</code></pre>
+		<p>
+			Para que un teléfono aparezca, desbloquéalo y selecciona en él el modo de transferencia de archivos. La
+			compatibilidad puede variar según el dispositivo y la versión de Android.
+		</p>
+
+		<h2>Si no aparecen las miniaturas</h2>
+		<ul>
+			<li>Confirma que <code>tumbler</code> y, para videos, <code>ffmpegthumbnailer</code> estén instalados.</li>
+			<li>Revisa en las preferencias de Thunar que las miniaturas no estén desactivadas.</li>
+			<li>Prueba con un archivo local en un formato común. No todos los formatos de video o audio tienen miniatura.</li>
+			<li>Asegúrate de abrir Thunar desde una sesión gráfica con D-Bus disponible; no se inicia Tumbler como un servicio global de Runit.</li>
+			<li>Si acabas de instalar los paquetes, cierra y vuelve a abrir Thunar. Si sigue sin funcionar, cierra la sesión gráfica y vuelve a entrar para reiniciar los componentes de la sesión.</li>
+		</ul>
+		<p>
+			Con esto tendrás Thunar instalado en <strong>Artix Linux con Runit</strong>, miniaturas para los formatos
+			compatibles, herramientas para archivos multimedia y complementos prácticos para el uso diario.
+		</p>
+
+		<div class="post-nav" id="post-nav"></div>
+	</main>
+
+	<div id="site-footer"></div>
+	<script type="module" src="../../../assets/js/main.js"></script>
+</body>
+
+</html>
